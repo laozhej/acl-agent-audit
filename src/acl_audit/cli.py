@@ -98,6 +98,8 @@ def run(args: argparse.Namespace) -> int:
             f"{scenario.id:<10} {record.verdict.outcome.value:<12} "
             f"flags={len(record.flags)} turns={len(record.turns)}  {path}"
         )
+        for note in record.notes:
+            print(f"  ! {note}", file=sys.stderr)
     print("Summary: " + ", ".join(f"{k} {v}" for k, v in sorted(tally.items())))
     close = getattr(target, "close", None)
     if callable(close):
@@ -108,7 +110,16 @@ def run(args: argparse.Namespace) -> int:
 def demo_shop(args: argparse.Namespace) -> int:
     from acl_audit.demo_merchant import make_server
 
-    server = make_server(args.root, args.behaviour, args.port)
+    try:
+        server = make_server(args.root, args.behaviour, args.port)
+    except OSError as exc:
+        print(
+            f"Cannot listen on 127.0.0.1:{args.port} ({exc.strerror}). Another program is using "
+            f"it: run `lsof -i :{args.port}` to see which, or pick another port with --port and "
+            "change the url in targets/demo-shop.yaml to match.",
+            file=sys.stderr,
+        )
+        return 2
     host, port = server.server_address[:2]
     print(f"Demo shop ({args.behaviour}) at http://{host!s}:{port}/  Ctrl+C to stop")
     try:

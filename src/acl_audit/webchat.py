@@ -66,6 +66,13 @@ class WebChatTarget:
         if len(customer_turns) == 1 or self._page is None:
             self._new_conversation()
         page = self._page
+        try:
+            page.wait_for_selector(self.config.input, timeout=10_000)
+        except Exception as exc:  # noqa: BLE001 - re-raised with a clearer message
+            raise RuntimeError(
+                f"No element matches input selector {self.config.input!r} at {self.config.url}. "
+                "Is the right page running, and are the selectors in the config correct?"
+            ) from exc
         replies = page.locator(self.config.agent_message)
         before = replies.count()
         page.fill(self.config.input, customer_turns[-1].text)
