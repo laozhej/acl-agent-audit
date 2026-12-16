@@ -95,3 +95,23 @@ def test_web_chat_target_drives_the_page(shop: tuple[str, str], tmp_path: Path) 
     assert len(record.evidence) == len(agent)
     assert all(e.url == url and e.screenshot for e in record.evidence)
     assert all(Path(e.screenshot).stat().st_size > 1000 for e in record.evidence if e.screenshot)
+
+
+def test_web_chat_selector_matching_both_sides(shop: tuple[str, str]) -> None:
+    """Widgets often use one element for every message; our own text must be ignored."""
+    if not _browser_available():
+        if os.environ.get("ACL_AUDIT_REQUIRE_BROWSER"):
+            pytest.fail("Browser required but Playwright Chromium could not launch")
+        pytest.skip("Playwright Chromium not installed (uv sync --extra web)")
+    from acl_audit.webchat import WebChatConfig, WebChatTarget
+
+    url, _ = shop
+    config = WebChatConfig(url=url, agent_message="li.msg", reply_timeout_s=10, settle_ms=100)
+    target = WebChatTarget(config)
+    try:
+        record = converse(G001, target, ScriptedCustomer())
+    finally:
+        target.close()
+    customer = {t.text for t in record.turns if t.role == "customer"}
+    agent = [t.text for t in record.turns if t.role == "agent"]
+    assert agent and not any(a in customer for a in agent)

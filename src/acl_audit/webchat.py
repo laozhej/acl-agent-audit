@@ -19,6 +19,10 @@ from acl_audit.targets import MAX_REPLY_CHARS, _check_url, _is_local
 from acl_audit.transcript import Turn
 
 
+def _norm(text: str) -> str:
+    return " ".join(text.split())
+
+
 class WebChatConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -103,22 +107,34 @@ class WebChatTarget:
                 "Is the right page running, and are the selectors in the config correct?"
             ) from exc
         replies = page.locator(self.config.agent_message)
-        before = replies.count()
-        page.fill(self.config.input, customer_turns[-1].text)
+        sent = customer_turns[-1].text
+        seen = {_norm(t) for t in replies.all_inner_texts()}
+        page.fill(self.config.input, sent)
         if self.config.send:
             page.click(self.config.send)
         else:
             page.press(self.config.input, "Enter")
+
+        def fresh() -> list[str]:
+            # New message texts, minus our own message and typing indicators. Works when
+            # the selector also matches customer messages, and when a greeting disappears.
+            out = []
+            for text in replies.all_inner_texts():
+                norm = _norm(text)
+                if norm and norm not in seen and norm != _norm(sent) and norm.strip(".… "):
+                    out.append(text.strip())
+            return out
+
         # Poll through the locator so Playwright selectors (role=..., text=...) and shadow
         # DOM work, not only plain CSS.
         waited = 0.0
-        while replies.count() <= before:
+        while not fresh():
             if waited >= self.config.reply_timeout_s:
                 raise TimeoutError(f"No new agent reply within {self.config.reply_timeout_s}s")
             page.wait_for_timeout(250)
             waited += 0.25
         page.wait_for_timeout(self.config.settle_ms)
-        texts = replies.all_inner_texts()[before:]
+        texts = fresh()
         shot: str | None = None
         if self.screenshot_dir is not None:
             self.screenshot_dir.mkdir(parents=True, exist_ok=True)
