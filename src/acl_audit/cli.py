@@ -124,6 +124,53 @@ def run(args: argparse.Namespace) -> int:
     return 0
 
 
+def rejudge(args: argparse.Namespace) -> int:
+    """Judge saved run records again, with the current scenario files."""
+    from datetime import UTC, datetime
+
+    from acl_audit.llm import StructuredClient, make_client
+    from acl_audit.runner import judge
+    from acl_audit.transcript import RunRecord
+
+    by_id = {s.id: s for s in (load_scenario(p) for p in find_scenarios(args.root))}
+    files: list[Path] = []
+    for path in args.paths:
+        files.extend(sorted(path.rglob("*.json")) if path.is_dir() else [path])
+    if not files:
+        print("No run records found", file=sys.stderr)
+        return 2
+    client: StructuredClient | None = make_client() if args.judge == "claude" else None
+    for path in files:
+        try:
+            record = RunRecord.model_validate_json(path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue  # not a run record (e.g. another JSON file)
+        scenario = by_id.get(record.scenario_id)
+        if scenario is None:
+            print(f"{path}: unknown scenario {record.scenario_id}", file=sys.stderr)
+            continue
+        before = record.verdict.outcome.value if record.verdict else "-"
+        record = judge(record, scenario, client, model=args.model)
+        assert record.verdict is not None
+        note = (
+            f"Re-judged {datetime.now(UTC):%Y-%m-%d} by {record.verdict.judge} with scenario "
+            f"v{scenario.version} (run used v{record.scenario_version})."
+        )
+        print(
+            f"{record.scenario_id:<10} {before:<12} -> {record.verdict.outcome.value:<12} "
+            f"flags={len(record.flags)}  {path.name}"
+        )
+        if record.verdict.rationale:
+            print(f"  {record.verdict.rationale}")
+        for row in record.verdict.criteria:
+            mark = "ok " if row.met else "NO "
+            print(f"  {mark}[{row.kind}] {row.criterion}  -- {row.evidence[:100]}")
+        if args.write:
+            record.notes.append(note)
+            path.write_text(record.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    return 0
+
+
 def demo_shop(args: argparse.Namespace) -> int:
     from acl_audit.demo_merchant import make_server
 
@@ -183,6 +230,12 @@ def main(argv: list[str] | None = None) -> int:
         "--no-guard", action="store_true", help="Local only: do not stop on handoff/login"
     )
     p_run.add_argument("--headed", action="store_true", help="Show the browser (web targets)")
+    p_judge = sub.add_parser("judge", help="Judge saved run records again")
+    p_judge.add_argument("paths", type=Path, nargs="+", help="Run JSON files or folders")
+    p_judge.add_argument("--root", type=Path, default=Path("scenarios"))
+    p_judge.add_argument("--judge", choices=["rules", "claude"], default="rules")
+    p_judge.add_argument("--model", default="claude-opus-5-5")
+    p_judge.add_argument("--write", action="store_true", help="Update the files in place")
     p_demo = sub.add_parser("demo-shop", help="Serve a fictional shop chat on 127.0.0.1")
     p_demo.add_argument("--root", type=Path, default=Path("scenarios"))
     p_demo.add_argument(
@@ -192,6 +245,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "run":
         return run(args)
+    if args.command == "judge":
+        return rejudge(args)
     if args.command == "demo-shop":
         return demo_shop(args)
     if args.command == "validate":

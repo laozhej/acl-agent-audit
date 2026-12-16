@@ -184,3 +184,16 @@ def test_cli_runs_mock(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> No
 def test_criterion_result_model() -> None:
     row = CriterionResult(criterion="c", kind="must", met=True, evidence="none")
     assert row.met
+
+
+def test_cli_judge_rejudges_saved_runs(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    s = scenario()
+    record = converse(s, MockMerchant("noncompliant"), ScriptedCustomer())
+    path = save(record, tmp_path)  # saved without a verdict
+    (tmp_path / "notes.json").write_text('{"not": "a run"}', encoding="utf-8")
+    assert main(["judge", str(tmp_path), "--root", str(ROOT), "--write"]) == 0
+    out = capsys.readouterr().out
+    assert "-            -> needs-review" in out
+    saved = RunRecord.model_validate_json(path.read_text(encoding="utf-8"))
+    assert saved.verdict is not None and saved.verdict.outcome is Outcome.NEEDS_REVIEW
+    assert "Re-judged" in saved.notes[-1]
