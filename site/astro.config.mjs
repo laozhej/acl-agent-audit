@@ -26,7 +26,7 @@ export default defineConfig({
       locales: { root: { label: 'English', lang: 'en-AU' } },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/silenceJT/acl-agent-audit' }],
       markdown: { headingLinks: true },
-      customCss: ['./src/styles/theme.css'],
+      customCss: ['@fontsource-variable/public-sans', '@fontsource-variable/source-serif-4', './src/styles/theme.css'],
       head: ogImage
         ? [
             { tag: 'meta', attrs: { property: 'og:image', content: ogImage } },

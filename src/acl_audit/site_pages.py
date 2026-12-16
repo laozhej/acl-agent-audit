@@ -10,6 +10,7 @@ Output layout under ``site/src/content/docs/scenarios/``:
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
@@ -77,13 +78,24 @@ STATUS_LONG = {
 }
 
 
+def _typo(text: str) -> str:
+    """Typographic quotes and no spaced dashes in displayed copy."""
+    text = re.sub(r" [\u2013\u2014-] ", ", ", text)
+    text = re.sub(r'(^|[\s(\[])"', "\\1\u201c", text)
+    text = text.replace('"', "\u201d")
+    text = re.sub(r"(\w)'(\w)", "\\1\u2019\\2", text)
+    text = re.sub(r"(^|[\s(\[])'", "\\1\u2018", text)
+    return text.replace("'", "\u2019")
+
+
 def _q(value: str) -> str:
     """Quote a string for YAML frontmatter."""
-    return json.dumps(value, ensure_ascii=False)
+    return json.dumps(_typo(value), ensure_ascii=False)
 
 
 def _mdx(text: str) -> str:
     """Escape characters that MDX would treat as JSX or expressions."""
+    text = _typo(text)
     return text.replace("{", "&#123;").replace("}", "&#125;").replace("<", "&lt;")
 
 
@@ -113,7 +125,7 @@ def render_scenario(s: Scenario, category: Category, source_url: str, edit_url: 
     st_label, st_variant = STATUS[s.status]
     sidebar = [
         "sidebar:",
-        f"  label: {_q(_short_id(s) + ' · ' + (s.short_title or s.title))}",
+        f"  label: {_q(_short_id(s) + ' ' + (s.short_title or s.title))}",
         f"  order: {int(s.id[-3:])}",
     ]
     if s.status in (Status.DRAFT, Status.LAWYER_REVIEWED):
@@ -199,14 +211,15 @@ def render_scenario(s: Scenario, category: Category, source_url: str, edit_url: 
             if src.checked
             else ""
         )
-        out.append(f"- [{_mdx(src.title)}]({src.url}){checked}")
+        title = re.sub(r" [\u2013\u2014-] ", ": ", src.title)
+        out.append(f"- [{_mdx(title)}]({src.url}){checked}")
     out += [
         "",
         "## Review",
         "",
         f"**Status:** {STATUS_LONG[s.status]}",
         "",
-        f"[{s.id} source on GitHub]({source_url}) · [Suggest a change]({edit_url})",
+        f"Read the [{s.id} source on GitHub]({source_url}), or [suggest a change]({edit_url}).",
         "",
         '<Aside type="caution" title="Not legal advice">',
         "This scenario summarises the law for testing only. A failed test is a prompt for human "

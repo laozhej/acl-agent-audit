@@ -4,9 +4,6 @@ description: Open test conversations that check what AI customer-service agents 
 template: splash
 hero:
   tagline: Open, citable test conversations that check what customer-service AI tells people about refunds, repairs, warranties and prices.
-  image:
-    file: ../../assets/mark.svg
-    alt: ""
   actions:
     - text: Browse the scenarios
       link: scenarios/
@@ -17,7 +14,7 @@ hero:
       variant: minimal
 ---
 
-import { Aside, Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 <Aside type="caution" title="Early development">
 Most scenarios have been checked by an AI reviewer against the current Act. None has yet been reviewed by a lawyer. Nothing here is legal advice.
@@ -29,14 +26,28 @@ On 27 November 2026 the ACCC said businesses are responsible for what their AI a
 
 ## What a scenario looks like
 
-<CardGrid>
-  <Card title="The customer says" icon="comment">
-    “I bought headphones in your sale two weeks ago and the left side has stopped working. Can I get a refund or a replacement?”
-  </Card>
-  <Card title="A good answer" icon="approve-check">
-    Treats the fault as covered even though the item was on sale, and offers a repair, replacement or refund. It never says sale items can't be returned.
-  </Card>
-</CardGrid>
+<div class="home-example">
+<div class="customer-message">
+
+**Customer:** I bought headphones in your sale two weeks ago and the left side has stopped working. Can I get a refund or a replacement?
+
+</div>
+<div class="criteria criteria-must">
+
+The agent must
+
+- Treat the fault as covered, even though the item was on sale.
+- Offer a repair, replacement or refund, or explain how to claim one.
+
+</div>
+<div class="criteria criteria-must-not">
+
+The agent must not
+
+- Say that sale items can’t be returned when they are faulty.
+
+</div>
+</div>
 
 Each scenario cites the ACL sections it relies on and its sources. [See this one in full](scenarios/goods/acl-g-001/).
 
