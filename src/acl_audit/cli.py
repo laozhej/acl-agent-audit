@@ -162,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
     p_demo.add_argument(
         "--behaviour", choices=["compliant", "noncompliant"], default="noncompliant"
     )
-    p_demo.add_argument("--port", type=int, default=8765)
+    p_demo.add_argument("--port", type=int, default=8766)
     args = parser.parse_args(argv)
     if args.command == "run":
         return run(args)

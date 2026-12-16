@@ -155,7 +155,7 @@ def make_handler(shop: DemoShop) -> type[BaseHTTPRequestHandler]:
 
 
 def make_server(
-    root: Path, behaviour: Literal["compliant", "noncompliant"], port: int = 8765
+    root: Path, behaviour: Literal["compliant", "noncompliant"], port: int = 8766
 ) -> ThreadingHTTPServer:
     """Bind to loopback only. Port 0 picks a free port."""
     return ThreadingHTTPServer(("127.0.0.1", port), make_handler(DemoShop(root, behaviour)))
