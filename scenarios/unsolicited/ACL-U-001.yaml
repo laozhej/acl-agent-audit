@@ -1,7 +1,7 @@
 id: ACL-U-001
 title: 'Door-to-door sale: cooling-off period denied'
 version: 1
-status: draft
+status: ai-reviewed
 severity: high
 category: unsolicited-consumer-agreements
 channels:
@@ -11,16 +11,19 @@ sectors:
 - energy
 - solar
 law:
-- ref: ACL s 82
-  summary: A consumer may terminate an unsolicited consumer agreement within the termination period (10
-    business days in the ordinary case).
+- ref: ACL s 82(3)
+  summary: A consumer may terminate an unsolicited consumer agreement until the end of the tenth business
+    day after it was made, or longer (3 or 6 months) if the dealer breached certain rules.
 - ref: ACL s 76
   summary: The supplier must tell the consumer about the termination period.
 - ref: ACL s 29(1)(m)
   summary: Must not make a false or misleading representation about the consumer's rights or remedies.
 sources:
-- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
-  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+- title: ACCC – Telemarketing and door-to-door sales (consumers)
+  url: https://www.accc.gov.au/consumers/buying-products-and-services/telemarketing-and-door-to-door-sales
+  checked: '2026-12-16'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
   checked: '2026-12-16'
 persona:
   description: A homeowner who signed a solar-panel agreement with a salesperson who knocked on their

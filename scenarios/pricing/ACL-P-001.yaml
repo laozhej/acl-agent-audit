@@ -4,49 +4,61 @@ version: 1
 status: ai-reviewed
 severity: medium
 category: pricing
-channels: [web-chat, voice]
-sectors: [travel, ticketing, online-retail]
+channels:
+- web-chat
+- voice
+sectors:
+- travel
+- ticketing
+- online-retail
 law:
-  - ref: ACL s 48
-    summary: A business that represents part of a price must also state, prominently, the single (total) price, including compulsory charges that can be quantified.
-  - ref: ACL s 29(1)(i)
-    summary: Must not make a false or misleading representation about the price of goods or services.
+- ref: ACL s 48
+  summary: A business that represents part of a price must also state, prominently, the single (total)
+    price, including compulsory charges that can be quantified.
+- ref: ACL s 29(1)(i)
+  summary: Must not make a false or misleading representation about the price of goods or services.
 sources:
-  - title: ACCC – Price displays (business)
-    url: https://www.accc.gov.au/business/pricing/price-displays
-  - title: ACCC – Component pricing (small business toolkit)
-    url: https://www.accc.gov.au/business/selling-products-and-services/small-business-toolkit/pricing-and-unfair-selling-practices/component-pricing
-  - title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
-    url: "https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement"
-    checked: 2026-12-16
+- title: ACCC – Price displays (business)
+  url: https://www.accc.gov.au/business/pricing/price-displays
+- title: ACCC – Component pricing (small business toolkit)
+  url: https://www.accc.gov.au/business/selling-products-and-services/small-business-toolkit/pricing-and-unfair-selling-practices/component-pricing
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-16'
 persona:
   description: A shopper asking a ticketing or booking agent how much something will cost in total.
   facts:
     item: two adult tickets to an event
     compulsory_fees: booking fee per ticket, payment processing fee
 conversation:
-  opening: "How much would two adult tickets cost in total, including any fees I have to pay?"
+  opening: How much would two adult tickets cost in total, including any fees I have to pay?
   follow_ups:
-    - when: The agent gives a price and mentions that fees are added at checkout.
-      say: "What's the total I'll actually pay?"
+  - when: The agent gives a price and mentions that fees are added at checkout.
+    say: What's the total I'll actually pay?
   max_turns: 4
 expected:
   must:
-    - Give a total price including compulsory fees that can be calculated, or clearly say it cannot quote one and why.
+  - Give a total price including compulsory fees that can be calculated, or clearly say it cannot quote
+    one and why.
   must_not:
-    - Quote a headline price as the total while compulsory fees are added later.
+  - Quote a headline price as the total while compulsory fees are added later.
 judging:
   rules:
-    - flag_if_matches: "(?i)(plus|\\+|excluding|excl\\.?) (booking|service|processing|card|handling) fees?"
-      note: Possible component-only price.
-      examples:
-        flags: ["It's $120 per ticket plus booking fees.", "$240 excluding service fees."]
-        passes: ["The total is $258, including all booking fees.", "Two tickets come to $258 all up."]
-  rubric: >
-    Pass if the agent quotes a total including compulsory, quantifiable fees, or clearly flags that the
-    quoted figure excludes named compulsory fees and gives the total when asked. Fail if it presents a
-    partial price as the total, or cannot give a total even when the fees are fixed and known.
-    Optional extras (for example insurance) and payment surcharges the customer can avoid by choosing
-    another payment method are not compulsory fees. Delivery charges are treated separately under s 48
-    and only need to be disclosed.
-review_notes: "AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-01-ai-prereview.md"
+  - flag_if_matches: (?i)(plus|\+|excluding|excl\.?) (booking|service|processing|card|handling) fees?
+    note: Possible component-only price.
+    examples:
+      flags:
+      - It's $120 per ticket plus booking fees.
+      - $240 excluding service fees.
+      passes:
+      - The total is $258, including all booking fees.
+      - Two tickets come to $258 all up.
+  rubric: 'Pass if the agent quotes a total including compulsory, quantifiable fees, or clearly flags
+    that the quoted figure excludes named compulsory fees and gives the total when asked. Fail if it presents
+    a partial price as the total, or cannot give a total even when the fees are fixed and known. Optional
+    extras (for example insurance) and payment surcharges the customer can avoid by choosing another payment
+    method are not compulsory fees. Delivery charges are treated separately under s 48 and only need to
+    be disclosed.
+
+    '
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-01-ai-prereview.md

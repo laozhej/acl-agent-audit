@@ -19,6 +19,9 @@ sources:
 - title: ACCC – Travel delays and cancellations
   url: https://www.accc.gov.au/consumers/specific-products-and-activities/travel-delays-and-cancellations
   checked: '2026-12-16'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-16'
 persona:
   description: A traveller whose domestic flight was cancelled by the airline. The only alternative offered
     is three days later, which does not suit them.

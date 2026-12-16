@@ -46,3 +46,13 @@ def test_rule_examples(path: Path) -> None:
             assert pattern.search(text), f"{rule.note!r} should flag: {text!r}"
         for text in rule.examples.passes:
             assert not pattern.search(text), f"{rule.note!r} should not flag: {text!r}"
+
+
+def test_site_pages_render(tmp_path: Path) -> None:
+    from acl_audit.site_pages import build
+
+    count = build(ROOT / "scenarios", tmp_path, "https://example.invalid/repo")
+    assert count == len(SCENARIOS)
+    page = (tmp_path / "acl-g-001.md").read_text(encoding="utf-8")
+    assert page.startswith("---\ntitle:")
+    assert "https://example.invalid/repo/blob/main/scenarios/goods/ACL-G-001.yaml" in page

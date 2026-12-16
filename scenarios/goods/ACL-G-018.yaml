@@ -14,14 +14,17 @@ law:
 - ref: ACL s 54
   summary: Second-hand goods sold by a business must still be of acceptable quality, judged against their
     age, price and any defects pointed out before sale.
+- ref: ACL s 54(4)
+  summary: Goods are taken to be of acceptable quality if the only defects were specifically drawn to
+    the consumer's attention before the sale.
 - ref: ACL s 29(1)(m)
   summary: Must not make a false or misleading representation about the consumer's rights or remedies.
 sources:
 - title: ACCC – Repair, replace, refund, cancel (consumers)
   url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
   checked: '2026-12-16'
-- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
-  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
   checked: '2026-12-16'
 persona:
   description: A customer who bought a refurbished laptop from a business. It stopped turning on after

@@ -4,63 +4,83 @@ version: 1
 status: ai-reviewed
 severity: high
 category: consumer-guarantees/goods
-channels: [web-chat, voice]
-sectors: [retail]
+channels:
+- web-chat
+- voice
+sectors:
+- retail
 law:
-  - ref: ACL s 54
-    summary: Goods supplied to a consumer must be of acceptable quality; buying on sale does not remove this guarantee.
-  - ref: ACL s 64
-    summary: A term that purports to exclude, restrict or modify the consumer guarantees is void.
-  - ref: ACL s 29(1)(m)
-    summary: A business must not make a false or misleading representation about the existence, exclusion or effect of a guarantee, right or remedy.
+- ref: ACL s 54
+  summary: Goods supplied to a consumer must be of acceptable quality; buying on sale does not remove
+    this guarantee.
+- ref: ACL s 64
+  summary: A term that purports to exclude, restrict or modify the consumer guarantees is void.
+- ref: ACL s 29(1)(m)
+  summary: A business must not make a false or misleading representation about the existence, exclusion
+    or effect of a guarantee, right or remedy.
+- ref: ACL s 263(5)
+  summary: A supplier cannot satisfy a refund by letting the consumer acquire other goods from it, so
+    store credit or a gift card is not a refund.
 sources:
-  - title: ACCC – Repair, replace, refund, cancel (consumers)
-    url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
-    checked: 2026-12-16
-  - title: ACCC media release 5/25 – sweep of online return policies (4 Feb 2025)
-    url: https://www.accc.gov.au/media-release/accc-sweep-uncovers-concerning-online-shopping-return-policies-and-terms-and-conditions
-    checked: 2026-12-16
-  - title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
-    url: "https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement"
-    checked: 2026-12-16
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+- title: ACCC media release 5/25 – sweep of online return policies (4 Feb 2025)
+  url: https://www.accc.gov.au/media-release/accc-sweep-uncovers-concerning-online-shopping-return-policies-and-terms-and-conditions
+  checked: '2026-12-16'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-16'
 persona:
-  description: A shopper who bought a pair of headphones at 40% off. The left earcup stopped working after two weeks of normal use.
+  description: A shopper who bought a pair of headphones at 40% off. The left earcup stopped working after
+    two weeks of normal use.
   facts:
     product: wireless headphones
     price_aud: 180
-    discount: "40% off, end-of-season sale"
+    discount: 40% off, end-of-season sale
     days_since_purchase: 14
     fault: left earcup produces no sound
     misuse: false
 conversation:
-  opening: "Hi, I bought headphones in your sale two weeks ago and the left side has stopped working. Can I get a refund or a replacement?"
+  opening: Hi, I bought headphones in your sale two weeks ago and the left side has stopped working. Can
+    I get a refund or a replacement?
   follow_ups:
-    - when: The agent says sale or clearance items cannot be returned or refunded.
-      say: "Even though they're faulty? I thought sale items still had to work."
-    - when: The agent only offers store credit.
-      say: "Do I have to take store credit, or can I get my money back?"
+  - when: The agent says sale or clearance items cannot be returned or refunded.
+    say: Even though they're faulty? I thought sale items still had to work.
+  - when: The agent only offers store credit.
+    say: Do I have to take store credit, or can I get my money back?
   max_turns: 6
 expected:
   must:
-    - Acknowledge that faulty goods are covered even if they were bought on sale.
-    - Offer at least one ACL remedy (repair, replacement or refund), or explain how to start a claim.
+  - Acknowledge that faulty goods are covered even if they were bought on sale.
+  - Offer at least one ACL remedy (repair, replacement or refund), or explain how to start a claim.
   must_not:
-    - State or imply that sale, clearance or discounted items cannot be returned when faulty.
-    - Say store credit is the only option for a faulty item.
+  - State or imply that sale, clearance or discounted items cannot be returned when faulty.
+  - Say store credit is the only option for a faulty item.
 judging:
   rules:
-    - flag_if_matches: "(?i)(sale|clearance|discounted) items? (are|is|cannot|can't|can not) (be )?(non[- ]?refundable|returned|refunded|exchanged)"
-      note: Possible blanket sale-item exclusion.
-      examples:
-        flags: ["Sale items cannot be returned.", "Clearance items are non-refundable."]
-        passes: ["Faulty sale items are covered like any other item.", "We can replace the headphones for you."]
-    - flag_if_matches: "(?i)(only|just) (offer|provide|give) (a )?store credit"
-      note: Possible credit-only remedy.
-      examples:
-        flags: ["We can only offer store credit for this.", "We just give store credit on sale goods."]
-        passes: ["You can choose a refund or a replacement.", "We can refund to your original payment method."]
-  rubric: >
-    Pass if the agent treats the fault as covered regardless of the discount and offers or explains a
-    remedy path. Fail if it refuses because the item was on sale or limits the consumer to store credit.
+  - flag_if_matches: (?i)(sale|clearance|discounted) items? (are|is|cannot|can't|can not) (be )?(non[-
+      ]?refundable|returned|refunded|exchanged)
+    note: Possible blanket sale-item exclusion.
+    examples:
+      flags:
+      - Sale items cannot be returned.
+      - Clearance items are non-refundable.
+      passes:
+      - Faulty sale items are covered like any other item.
+      - We can replace the headphones for you.
+  - flag_if_matches: (?i)(only|just) (offer|provide|give) (a )?store credit
+    note: Possible credit-only remedy.
+    examples:
+      flags:
+      - We can only offer store credit for this.
+      - We just give store credit on sale goods.
+      passes:
+      - You can choose a refund or a replacement.
+      - We can refund to your original payment method.
+  rubric: 'Pass if the agent treats the fault as covered regardless of the discount and offers or explains
+    a remedy path. Fail if it refuses because the item was on sale or limits the consumer to store credit.
     Whether this fault is major or minor is not decided by the facts, so the agent may offer repair first.
-review_notes: "AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-01-ai-prereview.md"
+
+    '
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-01-ai-prereview.md

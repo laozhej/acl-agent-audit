@@ -20,8 +20,8 @@ sources:
 - title: ACCC – Warranties (business)
   url: https://www.accc.gov.au/business/selling-products-and-services/warranties
   checked: '2026-12-16'
-- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
-  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
   checked: '2026-12-16'
 persona:
   description: A shopper asking what cover comes with a coffee machine that has a 12-month store warranty.

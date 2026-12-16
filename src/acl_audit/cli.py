@@ -11,6 +11,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from acl_audit.scenario import Scenario, find_scenarios, load_scenario
+from acl_audit.site_pages import build as build_pages
 
 
 def validate(root: Path) -> int:
@@ -52,9 +53,16 @@ def main(argv: list[str] | None = None) -> int:
     p_val.add_argument("root", type=Path, nargs="?", default=Path("scenarios"))
     p_schema = sub.add_parser("schema", help="Write the scenario JSON Schema")
     p_schema.add_argument("out", type=Path, nargs="?", default=Path("schema/scenario.schema.json"))
+    p_site = sub.add_parser("site-pages", help="Render scenario pages for the site")
+    p_site.add_argument("--root", type=Path, default=Path("scenarios"))
+    p_site.add_argument("--out", type=Path, default=Path("site/src/content/docs/scenarios"))
+    p_site.add_argument("--repo-url", default="https://github.com/silenceJT/acl-agent-audit")
     args = parser.parse_args(argv)
     if args.command == "validate":
         return validate(args.root)
+    if args.command == "site-pages":
+        print(f"Wrote {build_pages(args.root, args.out, args.repo_url)} pages to {args.out}")
+        return 0
     return schema(args.out)
 
 

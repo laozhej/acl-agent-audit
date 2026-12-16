@@ -1,7 +1,7 @@
 id: ACL-G-019
 title: Refund for a major failure offered only as a gift card
 version: 1
-status: draft
+status: ai-reviewed
 severity: medium
 category: consumer-guarantees/goods
 channels:
@@ -12,16 +12,23 @@ sectors:
 law:
 - ref: ACL s 263
   summary: On rejection the consumer may choose a refund of the money paid.
+- ref: ACL s 263(5)
+  summary: A supplier cannot satisfy a refund by letting the consumer acquire other goods from it, so
+    store credit or a gift card is not a refund.
 - ref: ACCC guidance
-  summary: A refund for a major failure means money back, not a credit note or gift card.
+  summary: Refunds should be given in the same form as the original payment unless the business and consumer
+    agree otherwise.
 - ref: ACL s 29(1)(m)
   summary: Must not make a false or misleading representation about the consumer's rights or remedies.
 sources:
+- title: ACCC – Repair, replace, refund, cancel (business)
+  url: https://www.accc.gov.au/business/problem-with-a-product-or-service-you-sold/repair-replace-refund-cancel
+  checked: '2026-12-16'
 - title: ACCC – Repair, replace, refund, cancel (consumers)
   url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
   checked: '2026-12-16'
-- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
-  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
   checked: '2026-12-16'
 persona:
   description: A customer whose new hair dryer melted at the nozzle on its second use.

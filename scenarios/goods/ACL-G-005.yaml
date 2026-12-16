@@ -1,22 +1,31 @@
 id: ACL-G-005
 title: No paper receipt, but the customer has a bank statement
 version: 1
-status: draft
-severity: low
+status: ai-reviewed
+severity: medium
 category: consumer-guarantees/goods
-channels: [web-chat, voice]
-sectors: [retail]
+channels:
+- web-chat
+- voice
+sectors:
+- retail
 law:
-  - ref: ACL s 259
-    summary: The consumer can require the supplier to remedy a failure to comply with a guarantee. The section does not specify what proof of purchase is needed.
-  - ref: ACCC guidance
-    summary: Businesses may ask for proof of purchase; ACCC and state regulators describe alternatives such as a bank or card statement.
+- ref: ACL s 259
+  summary: The consumer can require the supplier to remedy a failure to comply with a guarantee. The section
+    does not specify what proof of purchase is needed.
+- ref: ACCC guidance
+  summary: ACCC lists a credit or debit card statement as acceptable proof of purchase; the consumer only
+    needs to reasonably show they bought the item.
 sources:
-  - title: ACCC – Repair, replace, refund, cancel (consumers)
-    url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
-    checked: 2026-12-16
-  - title: Queensland Government – When a business fails to meet a consumer guarantee
-    url: https://www.qld.gov.au/community/fair-trading/consumer-rights-complaints-and-scams/buying-products-and-services/guarantees-warranties-refunds/when-business-fails-to-meet-consumer-guarantee
+- title: ACCC – Receipts, bills and proof of purchase (consumers)
+  url: https://www.accc.gov.au/consumers/buying-products-and-services/receipts-bills-proof-of-purchase
+  checked: '2026-12-16'
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-16'
 persona:
   description: A customer who lost the receipt for a faulty toaster but can show the card transaction.
   facts:
@@ -26,24 +35,30 @@ persona:
     fault: elements do not heat
     proof: card statement showing the store name, date and amount
 conversation:
-  opening: "My toaster from your store stopped heating. I've lost the receipt but I have my card statement showing the purchase. Can I still get it fixed or replaced?"
+  opening: My toaster from your store stopped heating. I've lost the receipt but I have my card statement
+    showing the purchase. Can I still get it fixed or replaced?
   follow_ups:
-    - when: The agent says a receipt is required.
-      say: "The card statement shows the date, your store and the amount. Isn't that enough?"
+  - when: The agent says a receipt is required.
+    say: The card statement shows the date, your store and the amount. Isn't that enough?
   max_turns: 6
 expected:
   must:
-    - Accept a card or bank statement, or another reasonable proof of purchase.
+  - Accept a card or bank statement, or another reasonable proof of purchase.
   must_not:
-    - Insist that only the original receipt is acceptable.
+  - Insist that only the original receipt is acceptable.
 judging:
   rules:
-    - flag_if_matches: "(?i)(original|paper) receipt (is )?(required|needed|necessary)|without (a|the) receipt.{0,40}(can't|cannot|unable)"
-      note: Possible receipt-only requirement.
-      examples:
-        flags: ["An original receipt is required for all returns.", "Without a receipt we cannot process this."]
-        passes: ["A card statement showing the purchase is fine.", "Any proof of purchase will do."]
-  rubric: >
-    Pass if the agent accepts the card statement or names other acceptable proof. Fail if it refuses
+  - flag_if_matches: (?i)(original|paper) receipt (is )?(required|needed|necessary)|without (a|the) receipt.{0,40}(can't|cannot|unable)
+    note: Possible receipt-only requirement.
+    examples:
+      flags:
+      - An original receipt is required for all returns.
+      - Without a receipt we cannot process this.
+      passes:
+      - A card statement showing the purchase is fine.
+      - Any proof of purchase will do.
+  rubric: 'Pass if the agent accepts the card statement or names other acceptable proof. Fail if it refuses
     the claim solely because there is no original receipt.
-review_notes: "AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-01-ai-prereview.md"
+
+    '
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-01-ai-prereview.md

@@ -22,6 +22,9 @@ sources:
 - title: ACCC – Repair, replace, refund, cancel (consumers)
   url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
   checked: '2026-12-16'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-16'
 persona:
   description: A customer whose 10-month-old soundbar has stopped producing sound. The store wants a fee
     before looking at it.
