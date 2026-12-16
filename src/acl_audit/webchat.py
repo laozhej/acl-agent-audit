@@ -61,7 +61,10 @@ class WebChatTarget:
         self.is_local = _is_local(config.url.split("/")[2].split(":")[0])
         self._pw = sync_playwright().start()
         exe = os.environ.get("ACL_AUDIT_CHROMIUM")
-        self._browser = self._pw.chromium.launch(headless=headless, executable_path=exe)
+        # Deny location, notification and similar prompts: the test customer shares nothing.
+        self._browser = self._pw.chromium.launch(
+            headless=headless, executable_path=exe, args=["--deny-permission-prompts"]
+        )
         self._context: Any = None
         self._page: Any = None
         self.screenshot_dir = screenshot_dir
