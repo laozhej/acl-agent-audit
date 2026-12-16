@@ -44,5 +44,5 @@ reviewed the full transcript.
 
 ## Contributing and security
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), [REVIEWING.md](REVIEWING.md) (volunteer legal reviewers) and [SECURITY.md](SECURITY.md).
 Licensed under the [MIT License](LICENSE).
