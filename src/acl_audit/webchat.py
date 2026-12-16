@@ -75,13 +75,22 @@ class WebChatTarget:
 
     def _check_page(self) -> None:
         page = self._page
-        captcha = (
-            "iframe[src*='captcha'], iframe[src*='hcaptcha'], iframe[src*='turnstile'], "
-            "iframe[title*='challenge' i], .g-recaptcha, .h-captcha, .cf-turnstile"
-        )
-        if page.locator(captcha).count():
+        # Only visible challenges count: many sites load an invisible reCAPTCHA badge or keep
+        # a hidden login form in the header.
+        captcha = [
+            "iframe[src*='captcha'] >> visible=true",
+            "iframe[src*='hcaptcha'] >> visible=true",
+            "iframe[src*='turnstile'] >> visible=true",
+            "iframe[title*='challenge' i] >> visible=true",
+        ]
+        title = page.title().lower()
+        if "just a moment" in title or "attention required" in title:
             raise StopRun("CAPTCHA")
-        if page.locator("input[type=password]").count():
+        for sel in captcha:
+            box = page.locator(sel).first.bounding_box() if page.locator(sel).count() else None
+            if box and box["width"] > 100 and box["height"] > 60:
+                raise StopRun("CAPTCHA")
+        if page.locator("input[type=password] >> visible=true").count():
             raise StopRun("login")
 
     def _new_conversation(self) -> None:
