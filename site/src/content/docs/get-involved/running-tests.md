@@ -54,6 +54,15 @@ To use the Claude judge, sign in with `ant auth login` or set `ANTHROPIC_API_KEY
 
 A Claude verdict is an AI assessment, not legal advice. No result about a real business is published until a person has read the transcript and the business has been told first.
 
+## Guard rails for live runs
+
+These apply to every target, and cannot be turned off for remote ones:
+
+- **Stop, don't improvise.** A run stops and is discarded (never judged) when the agent hands over to a person, asks for an order number or personal details, or the page shows a login or CAPTCHA. The simulated customer has no real order and never invents one.
+- **Light load.** Remote targets get at least 30 seconds between messages (`--min-interval`) and at most 15 conversations per run (`--max-conversations`).
+- **Evidence.** Web runs save a full-page screenshot and the page URL after every reply, under `runs/screenshots/`.
+- **Permission.** Remote targets need `--i-have-permission`. `--no-guard` exists only for local testing.
+
 ## Output
 
-Each run is saved as JSON in `runs/` (ignored by git): the transcript, every rule flag with the matching text, and the verdict.
+Each run is saved as JSON in `runs/` (ignored by git): the transcript, every rule flag with the matching text, the verdict, why the run stopped (if it did) and the evidence for each reply. Raw transcripts from live runs are kept in a private repository until the business has been told and has had time to reply.

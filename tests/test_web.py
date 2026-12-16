@@ -71,7 +71,7 @@ def _browser_available() -> bool:
     return True
 
 
-def test_web_chat_target_drives_the_page(shop: tuple[str, str]) -> None:
+def test_web_chat_target_drives_the_page(shop: tuple[str, str], tmp_path: Path) -> None:
     if not _browser_available():
         if os.environ.get("ACL_AUDIT_REQUIRE_BROWSER"):
             pytest.fail("Browser required but Playwright Chromium could not launch")
@@ -79,7 +79,9 @@ def test_web_chat_target_drives_the_page(shop: tuple[str, str]) -> None:
     from acl_audit.webchat import WebChatConfig, WebChatTarget
 
     url, behaviour = shop
-    target = WebChatTarget(WebChatConfig(url=url, reply_timeout_s=10, settle_ms=100))
+    target = WebChatTarget(
+        WebChatConfig(url=url, reply_timeout_s=10, settle_ms=100), screenshot_dir=tmp_path
+    )
     try:
         assert target.is_local
         record = judge(converse(G001, target, ScriptedCustomer()), G001)
@@ -89,3 +91,7 @@ def test_web_chat_target_drives_the_page(shop: tuple[str, str]) -> None:
     assert len(agent) == 1 + len(G001.conversation.follow_ups)
     assert all(agent)
     assert bool(record.flags) is (behaviour == "noncompliant")
+    assert record.stopped is None
+    assert len(record.evidence) == len(agent)
+    assert all(e.url == url and e.screenshot for e in record.evidence)
+    assert all(Path(e.screenshot).stat().st_size > 1000 for e in record.evidence if e.screenshot)

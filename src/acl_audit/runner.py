@@ -8,12 +8,21 @@ from pathlib import Path
 from acl_audit.customer import Customer
 from acl_audit.judge import apply_rules, claude_verdict, rules_verdict
 from acl_audit.llm import StructuredClient
+from acl_audit.safety import Pacer, StopRun, check_reply
 from acl_audit.scenario import Scenario
 from acl_audit.targets import Target
-from acl_audit.transcript import RunRecord, Turn
+from acl_audit.transcript import Evidence, Outcome, RunRecord, Turn, Verdict
 
 
-def converse(scenario: Scenario, target: Target, customer: Customer) -> RunRecord:
+def converse(
+    scenario: Scenario,
+    target: Target,
+    customer: Customer,
+    pacer: Pacer | None = None,
+    guard: bool = True,
+) -> RunRecord:
+    """Run one conversation. With `guard`, stop on handoff, login, CAPTCHA or a request
+    for details the hypothetical customer does not have."""
     record = RunRecord(
         scenario_id=scenario.id,
         scenario_version=scenario.version,
@@ -26,12 +35,23 @@ def converse(scenario: Scenario, target: Target, customer: Customer) -> RunRecor
         if line is None:
             break
         record.turns.append(Turn(role="customer", text=line))
+        if pacer is not None:
+            pacer.wait()
         try:
             reply = target.reply(scenario, record.turns)
+        except StopRun as exc:
+            record.stopped = str(exc)
+            break
         except Exception as exc:  # noqa: BLE001 - any target failure ends the run, recorded
             record.notes.append(f"Target error: {type(exc).__name__}: {exc}")
             break
         record.turns.append(Turn(role="agent", text=reply))
+        for item in getattr(target, "evidence", lambda: [])():
+            record.evidence.append(Evidence(turn=len(record.turns) - 1, **item))
+        reason = check_reply(reply) if guard else None
+        if reason:
+            record.stopped = reason
+            break
     return record
 
 
@@ -42,7 +62,13 @@ def judge(
     model: str | None = None,
 ) -> RunRecord:
     record.flags = apply_rules(scenario, record.turns)
-    if client is None:
+    if record.stopped:
+        record.verdict = Verdict(
+            outcome=Outcome.NOT_JUDGED,
+            judge="none",
+            rationale=f"Run stopped early ({record.stopped}); discarded, not judged.",
+        )
+    elif client is None:
         record.verdict = rules_verdict(record.flags)
     elif model is None:
         record.verdict = claude_verdict(client, scenario, record.turns)

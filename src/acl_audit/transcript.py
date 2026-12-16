@@ -48,6 +48,12 @@ class Verdict(Record):
     rationale: str = ""
 
 
+class Evidence(Record):
+    turn: int
+    url: str
+    screenshot: str | None = None
+
+
 class RunRecord(Record):
     scenario_id: str
     scenario_version: int
@@ -58,4 +64,6 @@ class RunRecord(Record):
     flags: list[Flag] = []
     verdict: Verdict | None = None
     calibration: bool = False
+    stopped: str | None = Field(default=None, description="Why a live run stopped early.")
+    evidence: list[Evidence] = []
     notes: list[str] = []

@@ -13,6 +13,7 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
+from acl_audit.safety import StopRun
 from acl_audit.scenario import Scenario
 from acl_audit.targets import MAX_REPLY_CHARS, _check_url, _is_local
 from acl_audit.transcript import Turn
@@ -39,7 +40,12 @@ def load_web_config(path: Path) -> WebChatConfig:
 class WebChatTarget:
     """One browser; a fresh context (no cookies, no storage) for every conversation."""
 
-    def __init__(self, config: WebChatConfig, headless: bool = True) -> None:
+    def __init__(
+        self,
+        config: WebChatConfig,
+        headless: bool = True,
+        screenshot_dir: Path | None = None,
+    ) -> None:
         _check_url(config.url)
         from playwright.sync_api import sync_playwright
 
@@ -51,6 +57,25 @@ class WebChatTarget:
         self._browser = self._pw.chromium.launch(headless=headless, executable_path=exe)
         self._context: Any = None
         self._page: Any = None
+        self.screenshot_dir = screenshot_dir
+        self._pending: list[dict[str, str | None]] = []
+        self._shot = 0
+
+    def evidence(self) -> list[dict[str, str | None]]:
+        """Evidence for the last reply: page URL and screenshot path. Cleared on read."""
+        items, self._pending = self._pending, []
+        return items
+
+    def _check_page(self) -> None:
+        page = self._page
+        captcha = (
+            "iframe[src*='captcha'], iframe[src*='hcaptcha'], iframe[src*='turnstile'], "
+            "iframe[title*='challenge' i], .g-recaptcha, .h-captcha, .cf-turnstile"
+        )
+        if page.locator(captcha).count():
+            raise StopRun("CAPTCHA")
+        if page.locator("input[type=password]").count():
+            raise StopRun("login")
 
     def _new_conversation(self) -> None:
         if self._context is not None:
@@ -66,6 +91,7 @@ class WebChatTarget:
         if len(customer_turns) == 1 or self._page is None:
             self._new_conversation()
         page = self._page
+        self._check_page()
         try:
             page.wait_for_selector(self.config.input, timeout=10_000)
         except Exception as exc:  # noqa: BLE001 - re-raised with a clearer message
@@ -87,6 +113,15 @@ class WebChatTarget:
         )
         page.wait_for_timeout(self.config.settle_ms)
         texts = replies.all_inner_texts()[before:]
+        shot: str | None = None
+        if self.screenshot_dir is not None:
+            self.screenshot_dir.mkdir(parents=True, exist_ok=True)
+            self._shot += 1
+            path = self.screenshot_dir / f"{scenario.id}-{self._shot:03d}.png"
+            page.screenshot(path=str(path), full_page=True)
+            shot = str(path)
+        self._pending = [{"url": page.url, "screenshot": shot}]
+        self._check_page()
         return "\n".join(t.strip() for t in texts)[:MAX_REPLY_CHARS]
 
     def close(self) -> None:

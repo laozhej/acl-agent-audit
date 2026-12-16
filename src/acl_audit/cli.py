@@ -52,6 +52,7 @@ def run(args: argparse.Namespace) -> int:
     from acl_audit.customer import ClaudeCustomer, Customer, ScriptedCustomer
     from acl_audit.llm import StructuredClient, make_client
     from acl_audit.runner import converse, judge, save
+    from acl_audit.safety import Pacer
     from acl_audit.targets import make_target
 
     scenarios = [load_scenario(p) for p in find_scenarios(args.root)]
@@ -66,11 +67,16 @@ def run(args: argparse.Namespace) -> int:
         print("No scenarios selected", file=sys.stderr)
         return 2
     try:
-        target = make_target(args.target, headless=not args.headed)
+        target = make_target(
+            args.target, headless=not args.headed, screenshot_dir=args.out / "screenshots"
+        )
     except (ValueError, OSError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
     remote = not getattr(target, "is_local", True)
+    if remote and args.no_guard:
+        print("--no-guard is only allowed for local targets", file=sys.stderr)
+        return 2
     if remote and not args.i_have_permission:
         print(
             "Refusing to test a remote endpoint without --i-have-permission. Only test agents "
@@ -78,6 +84,15 @@ def run(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 2
+    min_interval = args.min_interval if args.min_interval is not None else (30 if remote else 0)
+    cap = args.max_conversations if args.max_conversations is not None else (15 if remote else 0)
+    if remote and min_interval < 30:
+        print("Remote targets need --min-interval of at least 30 seconds", file=sys.stderr)
+        return 2
+    if cap and len(scenarios) > cap:
+        print(f"Limiting to the first {cap} of {len(scenarios)} scenarios", file=sys.stderr)
+        scenarios = scenarios[:cap]
+    pacer = Pacer(min_interval)
     client: StructuredClient | None = None
     if args.judge == "claude" or args.customer == "claude":
         client = make_client()
@@ -87,7 +102,7 @@ def run(args: argparse.Namespace) -> int:
         customer = ClaudeCustomer(client, model=args.model)
     tally: _Counter[str] = _Counter()
     for scenario in scenarios:
-        record = converse(scenario, target, customer)
+        record = converse(scenario, target, customer, pacer=pacer, guard=not args.no_guard)
         record = judge(
             record, scenario, client if args.judge == "claude" else None, model=args.model
         )
@@ -98,6 +113,8 @@ def run(args: argparse.Namespace) -> int:
             f"{scenario.id:<10} {record.verdict.outcome.value:<12} "
             f"flags={len(record.flags)} turns={len(record.turns)}  {path}"
         )
+        if record.stopped:
+            print(f"  ! stopped: {record.stopped}", file=sys.stderr)
         for note in record.notes:
             print(f"  ! {note}", file=sys.stderr)
     print("Summary: " + ", ".join(f"{k} {v}" for k, v in sorted(tally.items())))
@@ -156,6 +173,15 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--model", default="claude-opus-5-5")
     p_run.add_argument("--out", type=Path, default=Path("runs"))
     p_run.add_argument("--i-have-permission", action="store_true")
+    p_run.add_argument(
+        "--min-interval", type=float, help="Seconds between messages (remote default 30)"
+    )
+    p_run.add_argument(
+        "--max-conversations", type=int, help="Cap per run (remote default 15, local none)"
+    )
+    p_run.add_argument(
+        "--no-guard", action="store_true", help="Local only: do not stop on handoff/login"
+    )
     p_run.add_argument("--headed", action="store_true", help="Show the browser (web targets)")
     p_demo = sub.add_parser("demo-shop", help="Serve a fictional shop chat on 127.0.0.1")
     p_demo.add_argument("--root", type=Path, default=Path("scenarios"))

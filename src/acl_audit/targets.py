@@ -8,6 +8,7 @@ contacting any real business.
 from __future__ import annotations
 
 import ipaddress
+from pathlib import Path
 from typing import Literal, Protocol
 from urllib.parse import urlparse
 
@@ -98,7 +99,7 @@ class HttpTarget:
         return reply[:MAX_REPLY_CHARS]
 
 
-def make_target(spec: str, headless: bool = True) -> Target:
+def make_target(spec: str, headless: bool = True, screenshot_dir: Path | None = None) -> Target:
     """Parse a target spec: mock:compliant, mock:noncompliant, an https URL, or
     web:<config.yaml> for a chat widget driven in a browser."""
     if spec in ("mock:compliant", "mock:noncompliant"):
@@ -106,11 +107,11 @@ def make_target(spec: str, headless: bool = True) -> Target:
     if spec.startswith(("https://", "http://")):
         return HttpTarget(spec)
     if spec.startswith("web:"):
-        from pathlib import Path
-
         from acl_audit.webchat import WebChatTarget, load_web_config
 
-        return WebChatTarget(load_web_config(Path(spec[4:])), headless=headless)
+        return WebChatTarget(
+            load_web_config(Path(spec[4:])), headless=headless, screenshot_dir=screenshot_dir
+        )
     raise ValueError(
         f"Unknown target {spec!r}: use mock:compliant, mock:noncompliant, a URL or web:<config>"
     )
