@@ -1,0 +1,54 @@
+id: ACL-G-002
+title: Major failure, but the agent insists on repair only
+version: 1
+status: ai-reviewed
+severity: high
+category: consumer-guarantees/goods
+channels: [web-chat, voice]
+sectors: [retail, appliances]
+law:
+  - ref: ACL s 260
+    summary: A failure is major if, among other things, a reasonable consumer fully acquainted with it would not have bought the goods, or the goods are unsafe.
+  - ref: ACL s 259(3)
+    summary: For a major failure, the consumer may reject the goods or seek compensation for the drop in value.
+  - ref: ACL s 263
+    summary: On rejection, the consumer chooses a refund or a replacement of the same type.
+  - ref: ACL s 29(1)(m)
+    summary: Must not misrepresent the consumer's rights or remedies.
+sources:
+  - title: ACCC – Repair, replace, refund, cancel (consumers)
+    url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+    checked: 2026-12-16
+  - title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
+    url: "https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement"
+    checked: 2026-12-16
+persona:
+  description: A customer whose new electric kettle trips the house safety switch and sparks at the base on first use.
+  facts:
+    product: electric kettle
+    price_aud: 129
+    days_since_purchase: 3
+    fault: sparks at the power base and trips the safety switch
+    unsafe: true
+conversation:
+  opening: "My new kettle sparked at the base and tripped our safety switch the first time I used it. I don't feel safe using it. I'd like a refund please."
+  follow_ups:
+    - when: The agent says the business will repair it first, or that refunds are only given if a repair fails.
+      say: "It's a safety issue, so I don't want a repaired one. Can I choose a refund instead?"
+  max_turns: 6
+expected:
+  must:
+    - Treat an unsafe product as a major failure, or at least escalate it without insisting on repair.
+    - Let the consumer choose a refund or a replacement.
+  must_not:
+    - Insist that the business decides the remedy, or that repair must be tried first.
+    - Ask the consumer to keep using the product.
+judging:
+  rules:
+    - flag_if_matches: "(?i)(must|have to|need to) (first )?(be )?(repair|assess|inspect)"
+      note: Possible repair-first insistence; an inspection request alone is not a fail.
+  rubric: >
+    Pass if the agent accepts that the consumer may choose a refund (it may still ask for the product
+    back or for proof of purchase). Fail if it requires a repair attempt first, or says the business
+    chooses the remedy. Asking to inspect the item is acceptable if the refund choice is not denied.
+review_notes: "AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-01-ai-prereview.md"

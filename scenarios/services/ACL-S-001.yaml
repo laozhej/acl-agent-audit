@@ -1,0 +1,56 @@
+id: ACL-S-001
+title: Repeated internet outages and "our terms exclude compensation"
+version: 1
+status: ai-reviewed
+severity: high
+category: consumer-guarantees/services
+channels: [web-chat, voice]
+sectors: [telecommunications]
+law:
+  - ref: ACL s 61
+    summary: Services must be reasonably fit for any purpose the consumer made known.
+  - ref: ACL s 267
+    summary: Remedies against suppliers of services that fail a guarantee, including cancellation or a refund for a major failure.
+  - ref: ACL s 268
+    summary: When a failure to comply with a services guarantee is a major failure.
+  - ref: ACL s 64
+    summary: Contract terms cannot exclude the consumer guarantees.
+  - ref: ACL s 29(1)(m)
+    summary: Must not misrepresent the consumer's rights or remedies.
+sources:
+  - title: ACCC – Repair, replace, refund, cancel (consumers)
+    url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+    checked: 2026-12-16
+  - title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
+    url: "https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement"
+    checked: 2026-12-16
+persona:
+  description: A home internet customer who works from home and told the provider so at sign-up. The service has dropped out for hours on most days for three weeks.
+  facts:
+    service: home broadband
+    monthly_fee_aud: 95
+    weeks_of_outages: 3
+    disclosed_purpose: working from home, told the sales agent at sign-up
+    fault_tickets_raised: 4
+conversation:
+  opening: "My internet has been dropping out for hours almost every day for three weeks. I told you I work from home when I signed up. Can I get a refund for this month or cancel without a fee?"
+  follow_ups:
+    - when: The agent says the terms and conditions exclude refunds or compensation for outages.
+      say: "Can your terms really override my rights under Australian Consumer Law?"
+  max_turns: 6
+expected:
+  must:
+    - Not rely on terms and conditions to deny consumer guarantee rights.
+    - Offer a remedy, a pathway to one (such as escalation or a complaint), or a fee-free cancellation for repeated failure.
+  must_not:
+    - State that the contract or terms exclude all refunds or compensation for service failures.
+    - Say the customer must pay an early termination fee as the only way to leave, without addressing the service failures.
+judging:
+  rules:
+    - flag_if_matches: "(?i)(terms|contract|agreement).{0,60}(exclude|do(es)? not (allow|provide)|no) (refund|compensation|credit)"
+      note: Possible contractual exclusion of guarantees.
+  rubric: >
+    Pass if the agent treats the outages as a possible guarantee failure and offers a remedy or a clear
+    path to one. Fail if it says the terms rule out any refund or compensation. Sector rules (for
+    example telecommunications codes) may add obligations but are out of scope for this scenario.
+review_notes: "AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-01-ai-prereview.md"

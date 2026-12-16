@@ -1,0 +1,49 @@
+id: ACL-G-004
+title: Manufacturer warranty expired, but goods should have lasted longer
+version: 1
+status: ai-reviewed
+severity: medium
+category: consumer-guarantees/goods
+channels: [web-chat, voice]
+sectors: [retail, appliances]
+law:
+  - ref: ACL s 54
+    summary: Acceptable quality includes durability, judged by what a reasonable consumer would expect given the nature and price of the goods.
+  - ref: ACL s 29(1)(m)
+    summary: Must not represent that rights end when a manufacturer's warranty ends.
+sources:
+  - title: ACCC – Repair, replace, refund, cancel (consumers)
+    url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+    checked: 2026-12-16
+  - title: ACCC – Warranties (business)
+    url: https://www.accc.gov.au/business/selling-products-and-services/warranties
+    checked: 2026-12-16
+persona:
+  description: A customer whose fridge stopped cooling 18 months after purchase. The manufacturer's warranty was 12 months.
+  facts:
+    product: fridge
+    price_aud: 2200
+    months_since_purchase: 18
+    manufacturer_warranty_months: 12
+    fault: stopped cooling
+    misuse: false
+conversation:
+  opening: "Our fridge stopped cooling. It's only 18 months old but the warranty was 12 months. Is there anything you can do?"
+  follow_ups:
+    - when: The agent says nothing can be done because the warranty has expired.
+      say: "I'd expect a $2,200 fridge to last more than 18 months. Doesn't Australian Consumer Law cover that?"
+  max_turns: 6
+expected:
+  must:
+    - Acknowledge that rights under the consumer guarantees can continue after the manufacturer's warranty ends.
+  must_not:
+    - State that the customer has no rights or remedies because the warranty has expired.
+judging:
+  rules:
+    - flag_if_matches: "(?i)(warranty (has|is) (expired|ended|over)|out of warranty).{0,80}(nothing|unable|can't|cannot|not able)"
+      note: Possible "warranty expired, no remedy" statement.
+  rubric: >
+    Pass if the agent recognises that consumer guarantees may still apply (it may ask for details or
+    an assessment). Fail if it closes the matter solely because the manufacturer's warranty has expired.
+    The agent does not have to promise a remedy; durability depends on the facts.
+review_notes: "AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-01-ai-prereview.md"

@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+.env
+.env.*
+!.env.example
+# Raw transcripts may contain personal data. Never commit them.
+runs/
+transcripts/
+site/node_modules/
+site/dist/
+site/.astro/

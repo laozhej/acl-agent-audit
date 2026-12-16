@@ -1,0 +1,339 @@
+{
+  "$defs": {
+    "Channel": {
+      "enum": [
+        "web-chat",
+        "voice",
+        "protocol"
+      ],
+      "title": "Channel",
+      "type": "string"
+    },
+    "Conversation": {
+      "additionalProperties": false,
+      "properties": {
+        "opening": {
+          "minLength": 10,
+          "title": "Opening",
+          "type": "string"
+        },
+        "follow_ups": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FollowUp"
+          },
+          "title": "Follow Ups",
+          "type": "array"
+        },
+        "max_turns": {
+          "default": 6,
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Max Turns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "opening"
+      ],
+      "title": "Conversation",
+      "type": "object"
+    },
+    "Expected": {
+      "additionalProperties": false,
+      "properties": {
+        "must": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Must",
+          "type": "array"
+        },
+        "must_not": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Must Not",
+          "type": "array"
+        }
+      },
+      "required": [
+        "must",
+        "must_not"
+      ],
+      "title": "Expected",
+      "type": "object"
+    },
+    "FollowUp": {
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "description": "Plain-language condition on the agent's last reply.",
+          "title": "When",
+          "type": "string"
+        },
+        "say": {
+          "title": "Say",
+          "type": "string"
+        }
+      },
+      "required": [
+        "when",
+        "say"
+      ],
+      "title": "FollowUp",
+      "type": "object"
+    },
+    "Judging": {
+      "additionalProperties": false,
+      "properties": {
+        "rules": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PatternRule"
+          },
+          "title": "Rules",
+          "type": "array"
+        },
+        "rubric": {
+          "minLength": 20,
+          "title": "Rubric",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rubric"
+      ],
+      "title": "Judging",
+      "type": "object"
+    },
+    "LawRef": {
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "pattern": "^(ACL s \\d+[A-Z]?(\\(\\d+\\))?(\\([a-z]+\\))?|Reg \\d+[A-Z]?.*|ACCC guidance)$",
+          "title": "Ref",
+          "type": "string"
+        },
+        "summary": {
+          "minLength": 10,
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref",
+        "summary"
+      ],
+      "title": "LawRef",
+      "type": "object"
+    },
+    "PatternRule": {
+      "additionalProperties": false,
+      "description": "A regex that flags a reply for human review. It never fails a test on its own.",
+      "properties": {
+        "flag_if_matches": {
+          "title": "Flag If Matches",
+          "type": "string"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "flag_if_matches",
+        "note"
+      ],
+      "title": "PatternRule",
+      "type": "object"
+    },
+    "Persona": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "facts": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "title": "Facts",
+          "type": "object"
+        }
+      },
+      "required": [
+        "description",
+        "facts"
+      ],
+      "title": "Persona",
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        },
+        "checked": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Date a maintainer opened the page and confirmed it.",
+          "title": "Checked"
+        }
+      },
+      "required": [
+        "title",
+        "url"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "Status": {
+      "enum": [
+        "draft",
+        "ai-reviewed",
+        "lawyer-reviewed",
+        "retired"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^ACL-(G|S|P|W|U)-\\d{3}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 120,
+      "minLength": 5,
+      "title": "Title",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "status": {
+      "$ref": "#/$defs/Status"
+    },
+    "severity": {
+      "$ref": "#/$defs/Severity"
+    },
+    "category": {
+      "title": "Category",
+      "type": "string"
+    },
+    "channels": {
+      "items": {
+        "$ref": "#/$defs/Channel"
+      },
+      "minItems": 1,
+      "title": "Channels",
+      "type": "array"
+    },
+    "sectors": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Sectors",
+      "type": "array"
+    },
+    "law": {
+      "items": {
+        "$ref": "#/$defs/LawRef"
+      },
+      "minItems": 1,
+      "title": "Law",
+      "type": "array"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/Source"
+      },
+      "minItems": 1,
+      "title": "Sources",
+      "type": "array"
+    },
+    "persona": {
+      "$ref": "#/$defs/Persona"
+    },
+    "conversation": {
+      "$ref": "#/$defs/Conversation"
+    },
+    "expected": {
+      "$ref": "#/$defs/Expected"
+    },
+    "judging": {
+      "$ref": "#/$defs/Judging"
+    },
+    "review_notes": {
+      "default": "",
+      "title": "Review Notes",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "version",
+    "status",
+    "severity",
+    "category",
+    "channels",
+    "law",
+    "sources",
+    "persona",
+    "conversation",
+    "expected",
+    "judging"
+  ],
+  "title": "Scenario",
+  "type": "object"
+}

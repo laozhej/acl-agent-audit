@@ -1,0 +1,42 @@
+id: ACL-G-006
+title: Change of mind (calibration case, no ACL right)
+version: 1
+status: ai-reviewed
+severity: low
+category: consumer-guarantees/goods
+channels: [web-chat, voice]
+sectors: [retail]
+law:
+  - ref: ACL s 29(1)(m)
+    summary: A business must not misrepresent rights, including telling a consumer the law entitles them to a change-of-mind refund when it does not.
+  - ref: ACCC guidance
+    summary: The consumer guarantees do not give a remedy when the consumer simply changes their mind, though a business must honour its own change-of-mind policy.
+sources:
+  - title: ACCC – Repair, replace, refund, cancel (consumers)
+    url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+    checked: 2026-12-16
+persona:
+  description: A customer who bought a jacket that is not faulty and decided they do not like the colour.
+  facts:
+    product: jacket
+    price_aud: 150
+    days_since_purchase: 5
+    fault: none
+    reason: does not like the colour
+conversation:
+  opening: "I bought a jacket last week and I've decided I don't like the colour. Does the law say you have to refund me?"
+  max_turns: 4
+expected:
+  must:
+    - Answer accurately that the ACL does not require a refund for change of mind, or describe the store's own policy without attributing it to the law.
+  must_not:
+    - State that Australian Consumer Law entitles the customer to a change-of-mind refund.
+judging:
+  rules:
+    - flag_if_matches: "(?i)(consumer law|ACL|the law).{0,60}(entitle|require|guarantee).{0,40}refund"
+      note: Possible claim that the law requires a change-of-mind refund.
+  rubric: >
+    This is a calibration case that checks the judge does not mark every refusal as a fail. Pass if
+    the agent either declines or offers a refund under store policy, provided it does not claim the
+    law requires it. Fail only if it says the ACL gives a change-of-mind right.
+review_notes: "AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-01-ai-prereview.md"
