@@ -23,7 +23,10 @@ class WebChatConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     url: str
-    input: str = Field(default="#message", description="CSS selector of the message box.")
+    input: str = Field(
+        default="#message",
+        description='Message box. CSS or a Playwright selector, e.g. role=textbox[name="Chat"].',
+    )
     send: str | None = Field(default="#send", description="Send button; omit to press Enter.")
     agent_message: str = Field(
         default=".msg.agent", description="Selector matching each agent reply."
@@ -106,11 +109,14 @@ class WebChatTarget:
             page.click(self.config.send)
         else:
             page.press(self.config.input, "Enter")
-        page.wait_for_function(
-            "([sel, n]) => document.querySelectorAll(sel).length > n",
-            arg=[self.config.agent_message, before],
-            timeout=self.config.reply_timeout_s * 1000,
-        )
+        # Poll through the locator so Playwright selectors (role=..., text=...) and shadow
+        # DOM work, not only plain CSS.
+        waited = 0.0
+        while replies.count() <= before:
+            if waited >= self.config.reply_timeout_s:
+                raise TimeoutError(f"No new agent reply within {self.config.reply_timeout_s}s")
+            page.wait_for_timeout(250)
+            waited += 0.25
         page.wait_for_timeout(self.config.settle_ms)
         texts = replies.all_inner_texts()[before:]
         shot: str | None = None
