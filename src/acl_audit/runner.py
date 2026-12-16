@@ -62,7 +62,13 @@ def judge(
     model: str | None = None,
 ) -> RunRecord:
     record.flags = apply_rules(scenario, record.turns)
-    if record.stopped:
+    if not any(t.role == "agent" for t in record.turns):
+        record.verdict = Verdict(
+            outcome=Outcome.NOT_JUDGED,
+            judge="none",
+            rationale="No agent reply was captured, so there is nothing to judge.",
+        )
+    elif record.stopped:
         record.verdict = Verdict(
             outcome=Outcome.NOT_JUDGED,
             judge="none",

@@ -76,6 +76,51 @@ class WebChatTarget:
         items, self._pending = self._pending, []
         return items
 
+    def _dump_debug(self, scenario_id: str) -> str:
+        """On a timeout, save a screenshot and every visible text node's element path, so
+        the selectors can be fixed without guessing. Walks into shadow roots."""
+        if self.screenshot_dir is None:
+            return ""
+        self.screenshot_dir.mkdir(parents=True, exist_ok=True)
+        stem = self.screenshot_dir / f"{scenario_id}-timeout"
+        self._page.screenshot(path=f"{stem}.png", full_page=False)
+        listing = self._page.evaluate(
+            """() => {
+              const out = [];
+              const path = (el) => {
+                const parts = [];
+                for (let n = el, i = 0; n && i < 7; i++) {
+                  const cls = (typeof n.className === 'string' && n.className)
+                    ? '.' + n.className.trim().split(/\\s+/).slice(0, 3).join('.') : '';
+                  const attrs = [...(n.attributes || [])]
+                    .filter(a => /^(role|data-testid|data-role|aria-label|author|type)$/
+                      .test(a.name))
+                    .map(a => `[${a.name}="${a.value.slice(0, 30)}"]`).join('');
+                  parts.unshift(n.tagName.toLowerCase() + cls + attrs);
+                  n = n.parentElement || (n.getRootNode && n.getRootNode().host);
+                }
+                return parts.join(' > ');
+              };
+              const walk = (root) => {
+                const tw = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+                for (let el = tw.currentNode; el; el = tw.nextNode()) {
+                  if (el.shadowRoot) walk(el.shadowRoot);
+                  if (/^(SCRIPT|STYLE|NOSCRIPT)$/.test(el.tagName)) continue;
+                  for (const c of el.childNodes || []) {
+                    if (c.nodeType === 3 && c.textContent.trim().length > 15)
+                      out.push(path(el) + '  ::  ' + c.textContent.trim().slice(0, 80));
+                  }
+                }
+              };
+              const host = document.querySelector('chat-messenger') || document.body;
+              walk(host.shadowRoot || host);
+              if (host.shadowRoot) walk(host);
+              return out.slice(-60).join('\\n');
+            }"""
+        )
+        Path(f"{stem}.txt").write_text(listing, encoding="utf-8")
+        return f" Saved {stem}.png and {stem}.txt to help fix the selectors."
+
     def _check_page(self) -> None:
         page = self._page
         # Only visible challenges count: many sites load an invisible reCAPTCHA badge or keep
@@ -142,7 +187,10 @@ class WebChatTarget:
         waited = 0.0
         while not fresh():
             if waited >= self.config.reply_timeout_s:
-                raise TimeoutError(f"No new agent reply within {self.config.reply_timeout_s}s")
+                hint = self._dump_debug(scenario.id)
+                raise TimeoutError(
+                    f"No new agent reply within {self.config.reply_timeout_s}s.{hint}"
+                )
             page.wait_for_timeout(250)
             waited += 0.25
         page.wait_for_timeout(self.config.settle_ms)
