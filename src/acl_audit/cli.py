@@ -46,6 +46,61 @@ def schema(out: Path) -> int:
     return 0
 
 
+def run(args: argparse.Namespace) -> int:
+    from collections import Counter as _Counter
+
+    from acl_audit.customer import ClaudeCustomer, Customer, ScriptedCustomer
+    from acl_audit.llm import StructuredClient, make_client
+    from acl_audit.runner import converse, judge, save
+    from acl_audit.targets import HttpTarget, make_target
+
+    scenarios = [load_scenario(p) for p in find_scenarios(args.root)]
+    if args.scenario:
+        wanted = set(args.scenario)
+        scenarios = [s for s in scenarios if s.id in wanted]
+        missing = wanted - {s.id for s in scenarios}
+        if missing:
+            print(f"Unknown scenario id(s): {', '.join(sorted(missing))}", file=sys.stderr)
+            return 2
+    if not scenarios:
+        print("No scenarios selected", file=sys.stderr)
+        return 2
+    try:
+        target = make_target(args.target)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    if isinstance(target, HttpTarget) and not target.is_local and not args.i_have_permission:
+        print(
+            "Refusing to test a remote endpoint without --i-have-permission. Only test agents "
+            "you run yourself or have written permission to test.",
+            file=sys.stderr,
+        )
+        return 2
+    client: StructuredClient | None = None
+    if args.judge == "claude" or args.customer == "claude":
+        client = make_client()
+    customer: Customer = ScriptedCustomer()
+    if args.customer == "claude":
+        assert client is not None
+        customer = ClaudeCustomer(client, model=args.model)
+    tally: _Counter[str] = _Counter()
+    for scenario in scenarios:
+        record = converse(scenario, target, customer)
+        record = judge(
+            record, scenario, client if args.judge == "claude" else None, model=args.model
+        )
+        path = save(record, args.out)
+        assert record.verdict is not None
+        tally[record.verdict.outcome.value] += 1
+        print(
+            f"{scenario.id:<10} {record.verdict.outcome.value:<12} "
+            f"flags={len(record.flags)} turns={len(record.turns)}  {path}"
+        )
+    print("Summary: " + ", ".join(f"{k} {v}" for k, v in sorted(tally.items())))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="acl-audit")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -58,7 +113,22 @@ def main(argv: list[str] | None = None) -> int:
     p_site.add_argument("--out", type=Path, default=Path("site/src/content/docs/scenarios"))
     p_site.add_argument("--repo-url", default="https://github.com/silenceJT/acl-agent-audit")
     p_site.add_argument("--data", type=Path, default=Path("site/src/data/scenarios.json"))
+    p_run = sub.add_parser("run", help="Run scenarios against a target agent")
+    p_run.add_argument("--root", type=Path, default=Path("scenarios"))
+    p_run.add_argument("--scenario", action="append", help="Scenario id; repeat for more")
+    p_run.add_argument(
+        "--target",
+        default="mock:noncompliant",
+        help="mock:compliant, mock:noncompliant, or an https endpoint",
+    )
+    p_run.add_argument("--customer", choices=["scripted", "claude"], default="scripted")
+    p_run.add_argument("--judge", choices=["rules", "claude"], default="rules")
+    p_run.add_argument("--model", default="claude-opus-5-5")
+    p_run.add_argument("--out", type=Path, default=Path("runs"))
+    p_run.add_argument("--i-have-permission", action="store_true")
     args = parser.parse_args(argv)
+    if args.command == "run":
+        return run(args)
     if args.command == "validate":
         return validate(args.root)
     if args.command == "site-pages":

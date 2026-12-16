@@ -23,7 +23,7 @@ ACL-specific scenario library to test against. This project aims to be one.
 | --- | --- |
 | `scenarios/` | YAML scenarios, one per file, each citing ACL provisions and pass/fail criteria |
 | `schema/scenario.schema.json` | JSON Schema for scenarios (generated from `src/acl_audit/scenario.py`) |
-| `src/acl_audit/` | Python package: scenario models and validator (runner comes later) |
+| `src/acl_audit/` | Python package: scenario models, validator, runner, mock merchant and judges |
 | `docs/review/` | Review notes for each batch of scenarios |
 | `site/` | Static documentation site (Astro Starlight) |
 
@@ -34,6 +34,21 @@ uv sync
 uv run acl-audit validate scenarios/
 uv run pytest
 ```
+
+## Running the suite
+
+```sh
+# Local, no network: a scripted merchant that breaks the law, judged by pattern rules
+uv run acl-audit run --target mock:noncompliant
+
+# The same, judged by Claude against each scenario's rubric
+ant auth login   # or set ANTHROPIC_API_KEY
+uv run acl-audit run --target mock:noncompliant --scenario ACL-G-001 --judge claude
+```
+
+Transcripts are written to `runs/` (ignored by git). See
+[Running tests](https://silencejt.github.io/acl-agent-audit/get-involved/running-tests/)
+for targets, judges and the rules on testing real businesses.
 
 ## Not legal advice
 

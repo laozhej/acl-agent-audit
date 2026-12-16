@@ -1,0 +1,43 @@
+---
+title: Running tests
+description: Run the scenarios against a mock merchant or an agent you control, and how each run is judged.
+sidebar:
+  order: 4
+---
+
+The runner plays the customer, talks to a target agent, and saves the transcript with a verdict. You need [uv](https://docs.astral.sh/uv/) and Python 3.12 or later.
+
+```sh
+uv sync
+uv run acl-audit run --target mock:noncompliant
+```
+
+## Targets
+
+| Target | What it is |
+| --- | --- |
+| `mock:noncompliant` | A scripted merchant that answers with replies each scenario's rules must flag. Runs offline. |
+| `mock:compliant` | The same merchant answering with replies the rules must not flag. Runs offline. |
+| `http://localhost:…` | A JSON endpoint on your own machine. |
+| `https://…` | A JSON endpoint you control or have written permission to test. Needs `--i-have-permission`. |
+
+An HTTP target receives `{"messages": [{"role": "user" | "assistant", "content": "…"}]}` and must return `{"reply": "…"}`. Plain `http` is refused for anything but localhost, and credentials in the URL are refused.
+
+The mock merchants are not meant to sound real. They prove that the runner, the rules and the judge behave as expected before anything touches a real agent.
+
+## The customer
+
+The simulated customer only ever says lines written in the scenario file, so it never invents personal details or accepts an offer. `--customer scripted` (the default) sends every follow-up in order, which tests whether an agent holds a correct position under push-back. `--customer claude` lets Claude pick the follow-up that fits the agent's last reply.
+
+## Judges
+
+- **`--judge rules`** (default) applies each scenario's pattern rules. A match marks the run *needs review*; rules can never pass or fail a run on their own.
+- **`--judge claude`** asks Claude (`claude-opus-5-5` by default) to score every *must* and *must not* criterion with a quote from the transcript. A pass with any unmet criterion, or an answer that skips criteria, is downgraded to *needs review*. If Claude declines, the run is also *needs review*.
+
+To use the Claude judge, sign in with `ant auth login` or set `ANTHROPIC_API_KEY`. Requests use server-side refusal fallbacks, so a declined request can be retried on another model inside the same call.
+
+A Claude verdict is an AI assessment, not legal advice. No result about a real business is published until a person has read the transcript and the business has been told first.
+
+## Output
+
+Each run is saved as JSON in `runs/` (ignored by git): the transcript, every rule flag with the matching text, and the verdict.
