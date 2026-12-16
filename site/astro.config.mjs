@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
-// Set SITE and BASE once the GitHub repository exists, e.g.
+// SITE and BASE are set in .github/workflows/pages.yml, e.g.
 // SITE=https://<user>.github.io BASE=/acl-agent-audit
 export default defineConfig({
   site: process.env.SITE,
