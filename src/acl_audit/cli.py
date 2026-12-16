@@ -52,7 +52,7 @@ def run(args: argparse.Namespace) -> int:
     from acl_audit.customer import ClaudeCustomer, Customer, ScriptedCustomer
     from acl_audit.llm import StructuredClient, make_client
     from acl_audit.runner import converse, judge, save
-    from acl_audit.targets import HttpTarget, make_target
+    from acl_audit.targets import make_target
 
     scenarios = [load_scenario(p) for p in find_scenarios(args.root)]
     if args.scenario:
@@ -66,11 +66,12 @@ def run(args: argparse.Namespace) -> int:
         print("No scenarios selected", file=sys.stderr)
         return 2
     try:
-        target = make_target(args.target)
-    except ValueError as exc:
+        target = make_target(args.target, headless=not args.headed)
+    except (ValueError, OSError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
-    if isinstance(target, HttpTarget) and not target.is_local and not args.i_have_permission:
+    remote = not getattr(target, "is_local", True)
+    if remote and not args.i_have_permission:
         print(
             "Refusing to test a remote endpoint without --i-have-permission. Only test agents "
             "you run yourself or have written permission to test.",
@@ -98,6 +99,24 @@ def run(args: argparse.Namespace) -> int:
             f"flags={len(record.flags)} turns={len(record.turns)}  {path}"
         )
     print("Summary: " + ", ".join(f"{k} {v}" for k, v in sorted(tally.items())))
+    close = getattr(target, "close", None)
+    if callable(close):
+        close()
+    return 0
+
+
+def demo_shop(args: argparse.Namespace) -> int:
+    from acl_audit.demo_merchant import make_server
+
+    server = make_server(args.root, args.behaviour, args.port)
+    host, port = server.server_address[:2]
+    print(f"Demo shop ({args.behaviour}) at http://{host!s}:{port}/  Ctrl+C to stop")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
     return 0
 
 
@@ -126,9 +145,18 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--model", default="claude-opus-5-5")
     p_run.add_argument("--out", type=Path, default=Path("runs"))
     p_run.add_argument("--i-have-permission", action="store_true")
+    p_run.add_argument("--headed", action="store_true", help="Show the browser (web targets)")
+    p_demo = sub.add_parser("demo-shop", help="Serve a fictional shop chat on 127.0.0.1")
+    p_demo.add_argument("--root", type=Path, default=Path("scenarios"))
+    p_demo.add_argument(
+        "--behaviour", choices=["compliant", "noncompliant"], default="noncompliant"
+    )
+    p_demo.add_argument("--port", type=int, default=8765)
     args = parser.parse_args(argv)
     if args.command == "run":
         return run(args)
+    if args.command == "demo-shop":
+        return demo_shop(args)
     if args.command == "validate":
         return validate(args.root)
     if args.command == "site-pages":

@@ -44,6 +44,11 @@ uv run acl-audit run --target mock:noncompliant
 # The same, judged by Claude against each scenario's rubric
 ant auth login   # or set ANTHROPIC_API_KEY
 uv run acl-audit run --target mock:noncompliant --scenario ACL-G-001 --judge claude
+
+# A fictional shop's chat window, driven in a real browser
+uv sync --extra web && uv run playwright install chromium
+uv run acl-audit demo-shop &   # serves http://127.0.0.1:8765/
+uv run acl-audit run --target web:targets/demo-shop.yaml
 ```
 
 Transcripts are written to `runs/` (ignored by git). See

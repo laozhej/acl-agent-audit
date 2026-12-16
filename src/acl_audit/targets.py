@@ -98,10 +98,19 @@ class HttpTarget:
         return reply[:MAX_REPLY_CHARS]
 
 
-def make_target(spec: str) -> Target:
-    """Parse a target spec: mock:compliant, mock:noncompliant or an https URL."""
+def make_target(spec: str, headless: bool = True) -> Target:
+    """Parse a target spec: mock:compliant, mock:noncompliant, an https URL, or
+    web:<config.yaml> for a chat widget driven in a browser."""
     if spec in ("mock:compliant", "mock:noncompliant"):
         return MockMerchant(spec.split(":", 1)[1])  # type: ignore[arg-type]
     if spec.startswith(("https://", "http://")):
         return HttpTarget(spec)
-    raise ValueError(f"Unknown target {spec!r}: use mock:compliant, mock:noncompliant or a URL")
+    if spec.startswith("web:"):
+        from pathlib import Path
+
+        from acl_audit.webchat import WebChatTarget, load_web_config
+
+        return WebChatTarget(load_web_config(Path(spec[4:])), headless=headless)
+    raise ValueError(
+        f"Unknown target {spec!r}: use mock:compliant, mock:noncompliant, a URL or web:<config>"
+    )

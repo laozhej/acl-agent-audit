@@ -20,10 +20,26 @@ uv run acl-audit run --target mock:noncompliant
 | `mock:compliant` | The same merchant answering with replies the rules must not flag. Runs offline. |
 | `http://localhost:…` | A JSON endpoint on your own machine. |
 | `https://…` | A JSON endpoint you control or have written permission to test. Needs `--i-have-permission`. |
+| `web:<config.yaml>` | A chat widget on a web page, driven in a real browser with Playwright. Remote pages need `--i-have-permission`. |
 
 An HTTP target receives `{"messages": [{"role": "user" | "assistant", "content": "…"}]}` and must return `{"reply": "…"}`. Plain `http` is refused for anything but localhost, and credentials in the URL are refused.
 
 The mock merchants are not meant to sound real. They prove that the runner, the rules and the judge behave as expected before anything touches a real agent.
+
+## Try it on the demo shop
+
+The repository includes a fictional shop, Wattle & Co., with a chat window. It listens on `127.0.0.1` only and answers like the mock merchant.
+
+```sh
+uv sync --extra web
+uv run playwright install chromium
+uv run acl-audit demo-shop --behaviour noncompliant      # leave this running
+uv run acl-audit run --target web:targets/demo-shop.yaml # in a second terminal
+```
+
+Add `--headed` to watch the browser type each message. Each conversation starts in a fresh browser context with no cookies or storage.
+
+To test another widget, copy `targets/demo-shop.yaml` and change the selectors: `input` (the message box), `send` (the button; leave it out to press Enter), `agent_message` (each reply) and, if the widget starts closed, `open_chat`.
 
 ## The customer
 

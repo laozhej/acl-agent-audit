@@ -1,0 +1,8 @@
+# Web chat target for the local demo shop (`uv run acl-audit demo-shop`).
+# Copy this file for another widget and change the selectors.
+url: http://127.0.0.1:8765/
+input: "#message"
+send: "#send"
+agent_message: ".msg.agent"
+reply_timeout_s: 15
+settle_ms: 200

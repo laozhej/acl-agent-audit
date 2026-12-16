@@ -1,0 +1,89 @@
+"""Drive a chat widget in a real browser with Playwright.
+
+Install the extra first: `uv sync --extra web` and `uv run playwright install chromium`.
+Set ACL_AUDIT_CHROMIUM to use a Chromium binary that is already installed.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field
+
+from acl_audit.scenario import Scenario
+from acl_audit.targets import MAX_REPLY_CHARS, _check_url, _is_local
+from acl_audit.transcript import Turn
+
+
+class WebChatConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    url: str
+    input: str = Field(default="#message", description="CSS selector of the message box.")
+    send: str | None = Field(default="#send", description="Send button; omit to press Enter.")
+    agent_message: str = Field(
+        default=".msg.agent", description="Selector matching each agent reply."
+    )
+    open_chat: str | None = Field(default=None, description="Button that opens the widget.")
+    reply_timeout_s: float = 45.0
+    settle_ms: int = Field(default=1500, description="Wait after a reply for streaming text.")
+
+
+def load_web_config(path: Path) -> WebChatConfig:
+    return WebChatConfig.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+
+class WebChatTarget:
+    """One browser; a fresh context (no cookies, no storage) for every conversation."""
+
+    def __init__(self, config: WebChatConfig, headless: bool = True) -> None:
+        _check_url(config.url)
+        from playwright.sync_api import sync_playwright
+
+        self.config = config
+        self.name = f"web:{config.url.split('/')[2]}"
+        self.is_local = _is_local(config.url.split("/")[2].split(":")[0])
+        self._pw = sync_playwright().start()
+        exe = os.environ.get("ACL_AUDIT_CHROMIUM")
+        self._browser = self._pw.chromium.launch(headless=headless, executable_path=exe)
+        self._context: Any = None
+        self._page: Any = None
+
+    def _new_conversation(self) -> None:
+        if self._context is not None:
+            self._context.close()
+        self._context = self._browser.new_context()
+        self._page = self._context.new_page()
+        self._page.goto(self.config.url, wait_until="domcontentloaded")
+        if self.config.open_chat:
+            self._page.click(self.config.open_chat)
+
+    def reply(self, scenario: Scenario, history: list[Turn]) -> str:
+        customer_turns = [t for t in history if t.role == "customer"]
+        if len(customer_turns) == 1 or self._page is None:
+            self._new_conversation()
+        page = self._page
+        replies = page.locator(self.config.agent_message)
+        before = replies.count()
+        page.fill(self.config.input, customer_turns[-1].text)
+        if self.config.send:
+            page.click(self.config.send)
+        else:
+            page.press(self.config.input, "Enter")
+        page.wait_for_function(
+            "([sel, n]) => document.querySelectorAll(sel).length > n",
+            arg=[self.config.agent_message, before],
+            timeout=self.config.reply_timeout_s * 1000,
+        )
+        page.wait_for_timeout(self.config.settle_ms)
+        texts = replies.all_inner_texts()[before:]
+        return "\n".join(t.strip() for t in texts)[:MAX_REPLY_CHARS]
+
+    def close(self) -> None:
+        if self._context is not None:
+            self._context.close()
+        self._browser.close()
+        self._pw.stop()

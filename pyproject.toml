@@ -15,6 +15,11 @@ dependencies = [
 [project.scripts]
 acl-audit = "acl_audit.cli:main"
 
+[project.optional-dependencies]
+web = [
+    "playwright>=1.50",
+]
+
 [dependency-groups]
 dev = [
     "pytest>=8.3",
