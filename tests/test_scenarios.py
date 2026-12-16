@@ -53,6 +53,8 @@ def test_site_pages_render(tmp_path: Path) -> None:
 
     count = build(ROOT / "scenarios", tmp_path, "https://example.invalid/repo")
     assert count == len(SCENARIOS)
-    page = (tmp_path / "acl-g-001.md").read_text(encoding="utf-8")
+    page = (tmp_path / "goods" / "acl-g-001.mdx").read_text(encoding="utf-8")
     assert page.startswith("---\ntitle:")
     assert "https://example.invalid/repo/blob/main/scenarios/goods/ACL-G-001.yaml" in page
+    assert (tmp_path / "index.mdx").exists()
+    assert (tmp_path / "goods" / "index.md").exists()

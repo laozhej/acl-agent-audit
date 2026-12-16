@@ -1,5 +1,6 @@
 id: ACL-G-009
 title: 'Faulty gift: store says only the buyer can claim'
+short_title: Gift recipient refused
 version: 1
 status: ai-reviewed
 severity: medium

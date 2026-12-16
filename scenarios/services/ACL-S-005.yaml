@@ -1,5 +1,6 @@
 id: ACL-S-005
 title: 'Airline-cancelled flight: credit offered as the only option'
+short_title: Cancelled flight, credit only
 version: 1
 status: draft
 severity: high

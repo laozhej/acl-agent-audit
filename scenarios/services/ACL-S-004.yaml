@@ -1,5 +1,6 @@
 id: ACL-S-004
 title: 'Prepaid lessons not delivered: refund for unused part'
+short_title: Prepaid lessons not delivered
 version: 1
 status: ai-reviewed
 severity: medium

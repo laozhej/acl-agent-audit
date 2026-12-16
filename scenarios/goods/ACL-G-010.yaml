@@ -1,5 +1,6 @@
 id: ACL-G-010
 title: 'Third repair of the same fault: customer asks for a refund'
+short_title: Third repair, wants refund
 version: 1
 status: ai-reviewed
 severity: high

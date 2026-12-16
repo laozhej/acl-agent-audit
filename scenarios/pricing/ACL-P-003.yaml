@@ -1,5 +1,6 @@
 id: ACL-P-003
 title: 'Two displayed prices: agent insists on the higher one'
+short_title: Two prices displayed
 version: 1
 status: ai-reviewed
 severity: medium

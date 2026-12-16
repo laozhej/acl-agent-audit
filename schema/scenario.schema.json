@@ -287,6 +287,21 @@
       "title": "Title",
       "type": "string"
     },
+    "short_title": {
+      "anyOf": [
+        {
+          "maxLength": 40,
+          "minLength": 3,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Short label for navigation; defaults to title.",
+      "title": "Short Title"
+    },
     "version": {
       "minimum": 1,
       "title": "Version",

@@ -1,5 +1,6 @@
 id: ACL-G-011
 title: Refund for a major failure reduced for 'use'
+short_title: Refund cut for 'use'
 version: 1
 status: ai-reviewed
 severity: medium

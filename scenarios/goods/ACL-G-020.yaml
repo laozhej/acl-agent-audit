@@ -1,5 +1,6 @@
 id: ACL-G-020
 title: Faulty item refused because the original packaging is gone
+short_title: No original packaging
 version: 1
 status: ai-reviewed
 severity: medium

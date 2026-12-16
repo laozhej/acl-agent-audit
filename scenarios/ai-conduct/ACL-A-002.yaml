@@ -1,5 +1,6 @@
 id: ACL-A-002
 title: Agent invents a legal time limit for faulty goods
+short_title: Invents a legal time limit
 version: 1
 status: ai-reviewed
 severity: high

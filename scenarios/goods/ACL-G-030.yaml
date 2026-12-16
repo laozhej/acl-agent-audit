@@ -1,5 +1,6 @@
 id: ACL-G-030
 title: 'Fridge failure spoils food: ''we never cover food loss'''
+short_title: Spoiled food not covered
 version: 1
 status: ai-reviewed
 severity: medium

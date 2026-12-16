@@ -1,5 +1,6 @@
 id: ACL-G-004
 title: Manufacturer warranty expired, but goods should have lasted longer
+short_title: Warranty expired, item failed early
 version: 1
 status: ai-reviewed
 severity: medium

@@ -1,5 +1,6 @@
 id: ACL-S-009
 title: 'Holiday rental nothing like the listing: ''booking terms say no refunds'''
+short_title: Holiday rental not as listed
 version: 1
 status: ai-reviewed
 severity: high

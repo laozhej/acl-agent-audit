@@ -1,5 +1,6 @@
 id: ACL-W-004
 title: Product registration demanded before any fault claim
+short_title: Registration required
 version: 1
 status: ai-reviewed
 severity: low

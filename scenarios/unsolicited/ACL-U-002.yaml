@@ -1,5 +1,6 @@
 id: ACL-U-002
 title: 'Lay-by cancelled by the customer: ''deposit is non-refundable'''
+short_title: Lay-by deposit kept
 version: 1
 status: ai-reviewed
 severity: medium

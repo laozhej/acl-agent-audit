@@ -1,5 +1,6 @@
 id: ACL-G-007
 title: Extended warranty sold as the only cover after the first year
+short_title: Extended warranty upsell
 version: 1
 status: ai-reviewed
 severity: high

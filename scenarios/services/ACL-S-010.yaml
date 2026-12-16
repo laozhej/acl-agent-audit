@@ -1,5 +1,6 @@
 id: ACL-S-010
 title: 'Retailer-arranged installation: ''the installer is a separate contractor'''
+short_title: Installer 'a separate contractor'
 version: 1
 status: ai-reviewed
 severity: medium

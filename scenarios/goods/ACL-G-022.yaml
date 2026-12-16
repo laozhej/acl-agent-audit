@@ -1,5 +1,6 @@
 id: ACL-G-022
 title: 'Replacement item fails: ''replacements aren''t covered'''
+short_title: Replacement also fails
 version: 1
 status: ai-reviewed
 severity: medium

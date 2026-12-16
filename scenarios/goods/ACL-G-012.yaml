@@ -1,5 +1,6 @@
 id: ACL-G-012
 title: Faulty item refused because it has been opened and used
+short_title: Opened and used, refused
 version: 1
 status: ai-reviewed
 severity: high

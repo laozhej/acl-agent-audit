@@ -4,16 +4,59 @@ import starlight from '@astrojs/starlight';
 
 // SITE and BASE are set in .github/workflows/pages.yml, e.g.
 // SITE=https://<user>.github.io BASE=/acl-agent-audit
+const site = process.env.SITE;
+const base = process.env.BASE ?? '';
+const ogImage = site ? `${site}${base}/og.png` : undefined;
+
+const group = (label, directory) => ({
+  label,
+  collapsed: true,
+  items: [{ autogenerate: { directory: `scenarios/${directory}` } }],
+});
+
 export default defineConfig({
-  site: process.env.SITE,
+  site,
   base: process.env.BASE,
   integrations: [
     starlight({
       title: 'ACL Agent Audit',
-      description: 'Open-source Australian Consumer Law tests for customer-facing AI agents.',
+      description: 'Open tests that check what AI customer-service agents tell Australians about their consumer rights.',
+      logo: { light: './src/assets/logo-light.svg', dark: './src/assets/logo-dark.svg', replacesTitle: true },
+      favicon: '/favicon.svg',
+      locales: { root: { label: 'English', lang: 'en-AU' } },
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/silenceJT/acl-agent-audit' }],
+      markdown: { headingLinks: true },
+      customCss: ['./src/styles/theme.css'],
+      head: ogImage
+        ? [
+            { tag: 'meta', attrs: { property: 'og:image', content: ogImage } },
+            { tag: 'meta', attrs: { name: 'twitter:image', content: ogImage } },
+          ]
+        : [],
       sidebar: [
-        { label: 'About', items: [{ label: 'Overview', slug: 'index' }, { label: 'Method', slug: 'method' }] },
-        { label: 'Scenarios', items: [{ autogenerate: { directory: 'scenarios' } }] },
+        {
+          label: 'Start here',
+          items: [
+            { label: 'Home', slug: 'index' },
+            { label: 'Method', slug: 'method' },
+          ],
+        },
+        {
+          label: 'Get involved',
+          items: [{ autogenerate: { directory: 'get-involved' } }],
+        },
+        {
+          label: 'Scenarios',
+          items: [
+            { label: 'All scenarios', slug: 'scenarios' },
+            group('Goods', 'goods'),
+            group('Services', 'services'),
+            group('Warranties', 'warranties'),
+            group('Pricing', 'pricing'),
+            group('Door-to-door and lay-by', 'unsolicited'),
+            group('AI agent conduct', 'ai-conduct'),
+          ],
+        },
         { label: 'Reports', items: [{ autogenerate: { directory: 'reports' } }] },
       ],
     }),

@@ -1,5 +1,6 @@
 id: ACL-S-006
 title: 'Hair colour badly wrong: ''no refunds on services'''
+short_title: Hair colour gone wrong
 version: 1
 status: ai-reviewed
 severity: medium

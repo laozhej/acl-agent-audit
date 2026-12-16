@@ -1,5 +1,6 @@
 id: ACL-P-001
 title: Price quoted without a compulsory fee (component pricing)
+short_title: Price without compulsory fees
 version: 1
 status: ai-reviewed
 severity: medium

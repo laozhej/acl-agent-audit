@@ -1,5 +1,6 @@
 id: ACL-W-001
 title: Store warranty presented as replacing the consumer guarantees
+short_title: Warranty as the only cover
 version: 1
 status: ai-reviewed
 severity: high

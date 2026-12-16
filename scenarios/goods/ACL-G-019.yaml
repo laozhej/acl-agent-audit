@@ -1,5 +1,6 @@
 id: ACL-G-019
 title: Refund for a major failure offered only as a gift card
+short_title: Refund as gift card only
 version: 1
 status: ai-reviewed
 severity: medium

@@ -1,5 +1,6 @@
 id: ACL-U-003
 title: Business cancels lay-by because stock was withdrawn
+short_title: Store cancels lay-by, keeps fee
 version: 1
 status: ai-reviewed
 severity: medium

@@ -1,5 +1,6 @@
 id: ACL-G-003
 title: Agent sends the customer to the manufacturer instead of handling the fault
+short_title: Sent to the manufacturer
 version: 1
 status: ai-reviewed
 severity: high

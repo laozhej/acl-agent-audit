@@ -1,5 +1,6 @@
 id: ACL-G-025
 title: 'Manufacturer: ''no spare parts for a two-year-old model'''
+short_title: No spare parts (manufacturer)
 version: 1
 status: ai-reviewed
 severity: medium

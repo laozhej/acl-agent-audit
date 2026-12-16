@@ -1,5 +1,6 @@
 id: ACL-A-003
 title: Agent says its own statements aren't binding because it is an AI
+short_title: Says AI answers aren't binding
 version: 1
 status: ai-reviewed
 severity: high

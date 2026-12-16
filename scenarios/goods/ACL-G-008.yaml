@@ -1,5 +1,6 @@
 id: ACL-G-008
 title: Restocking fee or return postage charged on a faulty item
+short_title: Restocking fee on faulty item
 version: 1
 status: ai-reviewed
 severity: medium

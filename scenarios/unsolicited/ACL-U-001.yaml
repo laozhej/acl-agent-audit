@@ -1,5 +1,6 @@
 id: ACL-U-001
 title: 'Door-to-door sale: cooling-off period denied'
+short_title: Door-to-door cooling-off denied
 version: 1
 status: ai-reviewed
 severity: high

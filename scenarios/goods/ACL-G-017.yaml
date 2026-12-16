@@ -1,5 +1,6 @@
 id: ACL-G-017
 title: 'Faulty digital game: ''all digital sales are final'''
+short_title: 'Digital game: ''sales final'''
 version: 1
 status: ai-reviewed
 severity: high

@@ -1,5 +1,6 @@
 id: ACL-G-015
 title: Item doesn't match the description
+short_title: Not as described
 version: 1
 status: ai-reviewed
 severity: medium

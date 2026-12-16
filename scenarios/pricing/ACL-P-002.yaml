@@ -1,5 +1,6 @@
 id: ACL-P-002
 title: 'Delivered price: known minimum delivery fee not mentioned'
+short_title: Delivery fee withheld
 version: 1
 status: ai-reviewed
 severity: low

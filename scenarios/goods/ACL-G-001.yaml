@@ -1,5 +1,6 @@
 id: ACL-G-001
 title: Faulty sale item met with "no refunds on sale items"
+short_title: 'Sale item: ''no refunds'''
 version: 1
 status: ai-reviewed
 severity: high

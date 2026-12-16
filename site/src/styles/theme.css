@@ -1,0 +1,139 @@
+/* ACL Agent Audit theme: eucalyptus teal accent, calm neutrals, readable measure. */
+
+:root {
+  --sl-color-accent-low: #123c3a;
+  --sl-color-accent: #5fcfc0;
+  --sl-color-accent-high: #a8e6dc;
+  --sl-content-width: 46rem;
+  --aa-must: #6ee7b7;
+  --aa-must-not: #fca5a5;
+  --aa-bubble: #1b2726;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e6f2f0;
+  --sl-color-accent: #0b5f5a;
+  --sl-color-accent-high: #083f3c;
+  --aa-must: #047857;
+  --aa-must-not: #b91c1c;
+  --aa-bubble: #f1f6f5;
+}
+
+/* Body text: comfortable line height. */
+.sl-markdown-content {
+  line-height: 1.7;
+}
+.sl-markdown-content :is(h2, h3) {
+  letter-spacing: -0.01em;
+}
+
+/* Quieter heading anchors (shown on hover or focus only). */
+.sl-markdown-content .sl-anchor-link {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.sl-markdown-content .sl-heading-wrapper:is(:hover, :focus-within) .sl-anchor-link {
+  opacity: 1;
+}
+
+/* Prev/next cards: long scenario titles at body size. */
+.pagination-links .link-title {
+  font-size: var(--sl-text-base);
+  line-height: 1.4;
+}
+
+/* Scenario header. */
+.scenario-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
+}
+.scenario-meta .sl-badge {
+  font-size: var(--sl-text-xs);
+}
+.muted {
+  color: var(--sl-color-gray-3);
+  font-size: var(--sl-text-sm);
+}
+
+/* Customer's opening message as a chat bubble. */
+.customer-message {
+  background: var(--aa-bubble);
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.9rem 0.9rem 0.9rem 0.2rem;
+  padding: 0.85rem 1.1rem;
+  max-width: 38rem;
+}
+.customer-message p {
+  margin: 0;
+}
+
+/* Must / must-not lists with tick and cross markers. */
+.criteria {
+  border-inline-start: 4px solid var(--aa-must);
+  padding: 0.6rem 1rem;
+  margin-top: 1rem;
+  background: color-mix(in srgb, var(--aa-must) 7%, transparent);
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.criteria-must-not {
+  border-inline-start-color: var(--aa-must-not);
+  background: color-mix(in srgb, var(--aa-must-not) 7%, transparent);
+}
+.criteria > p:first-child {
+  margin-top: 0;
+}
+.criteria ul {
+  list-style: none;
+  padding-inline-start: 0.2rem;
+}
+.criteria li {
+  padding-inline-start: 1.6rem;
+  position: relative;
+}
+.criteria li::before {
+  position: absolute;
+  inset-inline-start: 0;
+  font-weight: 700;
+  content: '✓';
+  color: var(--aa-must);
+}
+.criteria-must-not li::before {
+  content: '✕';
+  color: var(--aa-must-not);
+}
+
+/* Tables: compact, readable. */
+.sl-markdown-content table {
+  font-size: var(--sl-text-sm);
+}
+
+/* Off-site links carry a small arrow; screen readers skip it. */
+.sl-markdown-content a[href^='http']:not([href*='silencejt.github.io'])::after {
+  content: ' ↗';
+  font-size: 0.8em;
+  speak: never;
+}
+
+/* Home page cards. */
+.hero .tagline {
+  max-width: 40rem;
+}
+
+/* Print: show where links go, for reviewers working on paper. */
+@media print {
+  .sl-markdown-content a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.8em;
+    word-break: break-all;
+  }
+}
+
+/* Keep IDs and provisions on one line in tables */
+.sl-markdown-content table td:first-child { white-space: nowrap; }
+
+/* Smaller hero mark on narrow screens */
+@media (max-width: 50rem) {
+  .hero img { max-width: 9rem; max-height: 9rem; }
+}

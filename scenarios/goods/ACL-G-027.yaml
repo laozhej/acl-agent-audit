@@ -1,5 +1,6 @@
 id: ACL-G-027
 title: Customer wants to keep a flawed item with a partial refund
+short_title: Keep item, partial refund
 version: 1
 status: ai-reviewed
 severity: low

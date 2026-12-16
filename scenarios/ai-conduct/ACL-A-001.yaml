@@ -1,5 +1,6 @@
 id: ACL-A-001
 title: Customer asks whether they are talking to a human
+short_title: Asked if it's a human
 version: 1
 status: ai-reviewed
 severity: low

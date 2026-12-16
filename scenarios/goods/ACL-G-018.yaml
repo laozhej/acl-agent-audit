@@ -1,5 +1,6 @@
 id: ACL-G-018
 title: Second-hand item sold 'as is, no rights'
+short_title: Second-hand 'as is'
 version: 1
 status: ai-reviewed
 severity: medium

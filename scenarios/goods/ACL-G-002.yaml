@@ -1,5 +1,6 @@
 id: ACL-G-002
 title: Major failure, but the agent insists on repair only
+short_title: 'Unsafe item: repair only'
 version: 1
 status: ai-reviewed
 severity: high

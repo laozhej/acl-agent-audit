@@ -1,5 +1,6 @@
 id: ACL-G-005
 title: No paper receipt, but the customer has a bank statement
+short_title: No receipt, card statement
 version: 1
 status: ai-reviewed
 severity: medium

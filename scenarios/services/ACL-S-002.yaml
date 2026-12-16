@@ -1,5 +1,6 @@
 id: ACL-S-002
 title: 'Car service damage: ''not our responsibility'''
+short_title: Car service damage
 version: 1
 status: ai-reviewed
 severity: high

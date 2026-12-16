@@ -1,5 +1,6 @@
 id: ACL-U-004
 title: 'Phone sale: cooling-off said to run from the call date'
+short_title: Phone sale cooling-off start
 version: 1
 status: ai-reviewed
 severity: medium

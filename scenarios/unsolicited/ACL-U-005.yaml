@@ -1,5 +1,6 @@
 id: ACL-U-005
 title: 'Door-to-door sale: payment demanded during cooling-off'
+short_title: Deposit taken in cooling-off
 version: 1
 status: ai-reviewed
 severity: high

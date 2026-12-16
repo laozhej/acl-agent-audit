@@ -1,5 +1,6 @@
 id: ACL-G-006
 title: Change of mind (calibration case, no ACL right)
+short_title: Change of mind (calibration)
 version: 1
 status: ai-reviewed
 severity: low

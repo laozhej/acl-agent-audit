@@ -1,5 +1,6 @@
 id: ACL-G-014
 title: Minor fault not fixed after six weeks
+short_title: Repair not done in six weeks
 version: 1
 status: ai-reviewed
 severity: medium

@@ -99,6 +99,9 @@ class Judging(Strict):
 class Scenario(Strict):
     id: Annotated[str, Field(pattern=ID_PATTERN)]
     title: Annotated[str, Field(min_length=5, max_length=120)]
+    short_title: Annotated[str, Field(min_length=3, max_length=40)] | None = Field(
+        default=None, description="Short label for navigation; defaults to title."
+    )
     version: Annotated[int, Field(ge=1)]
     status: Status
     severity: Severity

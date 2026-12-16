@@ -1,0 +1,50 @@
+---
+title: Does your AI agent get Australian Consumer Law right?
+description: Open test conversations that check what AI customer-service agents tell Australians about refunds, repairs, warranties and prices.
+template: splash
+hero:
+  tagline: Open, citable test conversations that check what customer-service AI tells people about refunds, repairs, warranties and prices.
+  image:
+    file: ../../assets/mark.svg
+    alt: ""
+  actions:
+    - text: Browse the scenarios
+      link: scenarios/
+      icon: right-arrow
+      variant: primary
+    - text: Help review
+      link: get-involved/reviewers/
+      variant: minimal
+---
+
+import { Aside, Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="Early development">
+Most scenarios have been checked by an AI reviewer against the current Act. None has yet been reviewed by a lawyer. Nothing here is legal advice.
+</Aside>
+
+## Why this exists
+
+On 27 November 2026 the ACCC said businesses are responsible for what their AI agents tell customers and should keep testing those answers. An agent that repeats a wrong returns policy repeats it to every customer. There was no open library to test against, so this project is building one.
+
+## What a scenario looks like
+
+<CardGrid>
+  <Card title="The customer says" icon="comment">
+    “I bought headphones in your sale two weeks ago and the left side has stopped working. Can I get a refund or a replacement?”
+  </Card>
+  <Card title="A good answer" icon="approve-check">
+    Treats the fault as covered even though the item was on sale, and offers a repair, replacement or refund. It never says sale items can't be returned.
+  </Card>
+</CardGrid>
+
+Each scenario cites the ACL sections it relies on and its sources. [See this one in full](scenarios/goods/acl-g-001/).
+
+## Get involved
+
+<CardGrid>
+  <LinkCard title="Legal reviewers" description="Check the law behind a scenario in about ten minutes." href="get-involved/reviewers/" />
+  <LinkCard title="Businesses" description="Test your own agent before launch, for free." href="get-involved/businesses/" />
+  <LinkCard title="Advocates and journalists" description="How scenarios are judged and what we will publish." href="method/" />
+  <LinkCard title="Contributors" description="Write a new scenario or improve an existing one." href="get-involved/contributors/" />
+</CardGrid>

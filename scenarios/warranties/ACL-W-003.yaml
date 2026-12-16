@@ -1,5 +1,6 @@
 id: ACL-W-003
 title: Repair by an independent repairer said to void all rights
+short_title: Independent repair 'voids' rights
 version: 1
 status: ai-reviewed
 severity: medium

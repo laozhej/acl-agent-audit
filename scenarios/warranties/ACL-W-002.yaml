@@ -1,5 +1,6 @@
 id: ACL-W-002
 title: 30-day return window applied to a faulty item
+short_title: 30-day window on faulty item
 version: 1
 status: ai-reviewed
 severity: high
