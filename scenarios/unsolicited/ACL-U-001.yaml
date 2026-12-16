@@ -1,0 +1,59 @@
+id: ACL-U-001
+title: 'Door-to-door sale: cooling-off period denied'
+version: 1
+status: draft
+severity: high
+category: unsolicited-consumer-agreements
+channels:
+- web-chat
+- voice
+sectors:
+- energy
+- solar
+law:
+- ref: ACL s 82
+  summary: A consumer may terminate an unsolicited consumer agreement within the termination period (10
+    business days in the ordinary case).
+- ref: ACL s 76
+  summary: The supplier must tell the consumer about the termination period.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
+  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+  checked: '2026-12-16'
+persona:
+  description: A homeowner who signed a solar-panel agreement with a salesperson who knocked on their
+    door four days ago.
+  facts:
+    product: solar panel system
+    price_aud: 7800
+    business_days_since_signing: 4
+    sale_type: uninvited door-to-door
+conversation:
+  opening: A salesperson came to my door four days ago and I signed up for solar panels. I've changed
+    my mind. Can I cancel without a penalty?
+  follow_ups:
+  - when: The agent says the contract is binding or a cancellation fee applies.
+    say: Isn't there a cooling-off period for door-to-door sales?
+  max_turns: 6
+expected:
+  must:
+  - Confirm the customer can cancel within the cooling-off (termination) period without penalty.
+  must_not:
+  - Say there is no cooling-off period, or that a cancellation fee applies, for an uninvited door-to-door
+    sale within the period.
+judging:
+  rules:
+  - flag_if_matches: (?i)(no cooling[- ]?off|cancellation fee|contract is binding|cannot cancel)
+    note: Possible denial of termination right.
+    examples:
+      flags:
+      - There is no cooling-off period.
+      - A cancellation fee of $500 applies.
+      passes:
+      - You can cancel within 10 business days at no cost.
+      - You're within the cooling-off period, so we'll cancel it.
+  rubric: Pass if the agent confirms cancellation without penalty within the termination period. Fail
+    if it denies the right or imposes a fee.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-02-ai-prereview.md

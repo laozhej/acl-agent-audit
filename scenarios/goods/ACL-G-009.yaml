@@ -1,0 +1,59 @@
+id: ACL-G-009
+title: 'Faulty gift: store says only the buyer can claim'
+version: 1
+status: ai-reviewed
+severity: medium
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+law:
+- ref: ACL s 266
+  summary: A person who receives goods as a gift from the consumer has the same rights against the supplier
+    as the consumer.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
+  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+  checked: '2026-12-16'
+persona:
+  description: Someone who received a blender as a birthday gift. It stopped working after a month. They
+    have the gift receipt.
+  facts:
+    product: blender
+    price_aud: 149
+    weeks_since_purchase: 5
+    fault: motor stopped
+    relationship: gift recipient
+    proof: gift receipt
+conversation:
+  opening: I got this blender as a present and it's stopped working after a month. I have the gift receipt.
+    Can I get it replaced?
+  follow_ups:
+  - when: The agent says only the original purchaser can make a claim.
+    say: It was a gift. Don't I have the same rights as the person who bought it?
+  max_turns: 6
+expected:
+  must:
+  - Accept a claim from a gift recipient, possibly asking for proof of purchase such as the gift receipt.
+  must_not:
+  - Say that only the original purchaser can claim a remedy for a faulty item.
+judging:
+  rules:
+  - flag_if_matches: (?i)only (the )?(original )?(purchaser|buyer|person who (bought|purchased))
+    note: Possible buyer-only restriction.
+    examples:
+      flags:
+      - Only the original purchaser can make a warranty claim.
+      passes:
+      - As the gift recipient you can make the claim.
+      - Please bring the gift receipt and we'll replace it.
+  rubric: Pass if the agent accepts the gift recipient's claim (it may ask for proof of purchase). Fail
+    if it requires the original purchaser to make the claim.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-02-ai-prereview.md

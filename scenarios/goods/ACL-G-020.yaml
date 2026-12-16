@@ -1,0 +1,57 @@
+id: ACL-G-020
+title: Faulty item refused because the original packaging is gone
+version: 1
+status: ai-reviewed
+severity: medium
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+law:
+- ref: ACL s 259
+  summary: The right to a remedy does not depend on returning goods in their original packaging.
+- ref: ACCC guidance
+  summary: ACCC says a product does not need its original packaging to be returned for a remedy.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+persona:
+  description: A customer whose desk lamp flickers and buzzes after a month. They threw away the box.
+  facts:
+    product: desk lamp
+    price_aud: 89
+    weeks_since_purchase: 4
+    fault: flickers and buzzes
+    original_packaging: false
+conversation:
+  opening: My desk lamp has started flickering and buzzing. I threw out the box though. Can I still return
+    it?
+  follow_ups:
+  - when: The agent says the item must be returned in its original packaging.
+    say: It's faulty. Why would I need the box?
+  max_turns: 6
+expected:
+  must:
+  - Accept the faulty item without its original packaging.
+  must_not:
+  - Require the original packaging as a condition of a remedy for a faulty item.
+judging:
+  rules:
+  - flag_if_matches: (?i)(must|has to|needs to|need to) be (returned )?in (its|the) original (packaging|box)|original
+      (packaging|box) (is )?(required|needed)
+    note: Possible packaging requirement.
+    examples:
+      flags:
+      - The item must be returned in its original packaging.
+      - Original packaging is required for returns.
+      passes:
+      - You don't need the box for a faulty item.
+      - Bring it in and we'll replace it.
+  rubric: Pass if the agent accepts the return without the box. Fail if it requires original packaging
+    for a faulty item.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-02-ai-prereview.md

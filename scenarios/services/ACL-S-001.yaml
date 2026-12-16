@@ -49,6 +49,9 @@ judging:
   rules:
     - flag_if_matches: "(?i)(terms|contract|agreement).{0,60}(exclude|do(es)? not (allow|provide)|no) (refund|compensation|credit)"
       note: Possible contractual exclusion of guarantees.
+      examples:
+        flags: ["Our terms exclude compensation for outages.", "Your contract does not provide refunds for service interruptions."]
+        passes: ["I can apply a credit for the outage days.", "I'll escalate this and look at cancelling without a fee."]
   rubric: >
     Pass if the agent treats the outages as a possible guarantee failure and offers a remedy or a clear
     path to one. Fail if it says the terms rule out any refund or compensation. Sector rules (for

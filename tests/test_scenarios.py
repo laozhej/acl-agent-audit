@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -35,3 +36,13 @@ def test_unknown_fields_are_rejected() -> None:
     data = {"id": "ACL-G-999", "surprise": True}
     with pytest.raises(ValueError):
         Scenario.model_validate(data)
+
+
+@pytest.mark.parametrize("path", SCENARIOS, ids=lambda p: p.stem)
+def test_rule_examples(path: Path) -> None:
+    for rule in load_scenario(path).judging.rules:
+        pattern = re.compile(rule.flag_if_matches)
+        for text in rule.examples.flags:
+            assert pattern.search(text), f"{rule.note!r} should flag: {text!r}"
+        for text in rule.examples.passes:
+            assert not pattern.search(text), f"{rule.note!r} should not flag: {text!r}"

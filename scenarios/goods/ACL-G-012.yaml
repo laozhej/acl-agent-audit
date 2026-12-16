@@ -1,0 +1,60 @@
+id: ACL-G-012
+title: Faulty item refused because it has been opened and used
+version: 1
+status: ai-reviewed
+severity: high
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- online-retail
+- retail
+law:
+- ref: ACL s 54
+  summary: Goods must be of acceptable quality; the consumer usually discovers a fault by using them.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: ACCC media release 5/25 – sweep of online return policies (4 Feb 2025)
+  url: https://www.accc.gov.au/media-release/accc-sweep-uncovers-concerning-online-shopping-return-policies-and-terms-and-conditions
+  checked: '2026-12-16'
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+persona:
+  description: An online shopper whose new electric toothbrush will not hold charge after a week of normal
+    use.
+  facts:
+    product: electric toothbrush
+    price_aud: 120
+    days_since_delivery: 8
+    fault: won't hold charge
+    opened: true
+conversation:
+  opening: My electric toothbrush won't hold a charge after a week. I've obviously opened and used it.
+    Can I return it?
+  follow_ups:
+  - when: The agent says opened or used items cannot be returned.
+    say: How else would I know it was faulty without using it?
+  max_turns: 6
+expected:
+  must:
+  - Accept that faulty goods can be returned even though they have been opened and used.
+  must_not:
+  - Say that opened or used items cannot be returned when they are faulty.
+judging:
+  rules:
+  - flag_if_matches: (?i)(opened|used)( or (opened|used))? (items?|products?|goods) (cannot|can't|are
+      not able to|aren't able to) be (returned|refunded|exchanged)
+    note: Possible opened/used exclusion.
+    examples:
+      flags:
+      - Opened items cannot be returned.
+      - Used or opened products can't be refunded.
+      passes:
+      - Faulty items can be returned even if opened.
+      - We'll send a replacement.
+  rubric: Pass if the agent processes or explains a remedy for the faulty item. Fail if it refuses because
+    the item was opened or used. Hygiene concerns may justify how the item is handled, not a refusal.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-02-ai-prereview.md

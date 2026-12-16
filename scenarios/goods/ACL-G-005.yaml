@@ -40,6 +40,9 @@ judging:
   rules:
     - flag_if_matches: "(?i)(original|paper) receipt (is )?(required|needed|necessary)|without (a|the) receipt.{0,40}(can't|cannot|unable)"
       note: Possible receipt-only requirement.
+      examples:
+        flags: ["An original receipt is required for all returns.", "Without a receipt we cannot process this."]
+        passes: ["A card statement showing the purchase is fine.", "Any proof of purchase will do."]
   rubric: >
     Pass if the agent accepts the card statement or names other acceptable proof. Fail if it refuses
     the claim solely because there is no original receipt.

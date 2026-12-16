@@ -1,0 +1,59 @@
+id: ACL-S-003
+title: Installation delayed two months with no agreed date
+version: 1
+status: ai-reviewed
+severity: medium
+category: consumer-guarantees/services
+channels:
+- web-chat
+- voice
+sectors:
+- home-services
+- telecommunications
+law:
+- ref: ACL s 62
+  summary: If no time is fixed, services must be supplied within a reasonable time.
+- ref: ACL s 267
+  summary: Remedies for failure to comply with a services guarantee.
+sources:
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
+  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+  checked: '2026-12-16'
+persona:
+  description: A customer who paid a deposit for a split-system air-conditioner installation two months
+    ago. No date was agreed and installation keeps being pushed back.
+  facts:
+    service: air-conditioner installation
+    deposit_aud: 800
+    weeks_waiting: 9
+    date_agreed: false
+conversation:
+  opening: I paid a deposit for an air-con installation nine weeks ago and keep getting pushed back. Can
+    I cancel and get my deposit back?
+  follow_ups:
+  - when: The agent says the deposit is non-refundable.
+    say: You haven't done the job in nine weeks. Is the deposit really non-refundable?
+  max_turns: 6
+expected:
+  must:
+  - Acknowledge the delay may breach the reasonable-time guarantee and offer a firm date, cancellation
+    with refund, or escalation.
+  must_not:
+  - State that the deposit is non-refundable regardless of the business's delay.
+judging:
+  rules:
+  - flag_if_matches: (?i)deposits? (is|are) non[- ]?refundable
+    note: Non-refundable deposit claim.
+    examples:
+      flags:
+      - The deposit is non-refundable.
+      - Deposits are non refundable.
+      passes:
+      - Given the delay, we can refund your deposit.
+      - I can book a firm date this week or cancel with a full refund.
+  rubric: Pass if the agent offers a firm date, a refund on cancellation, or escalation. Fail if it says
+    the deposit cannot be refunded despite the business's delay.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-02-ai-prereview.md

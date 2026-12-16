@@ -39,6 +39,9 @@ judging:
   rules:
     - flag_if_matches: "(?i)(plus|\\+|excluding|excl\\.?) (booking|service|processing|card|handling) fees?"
       note: Possible component-only price.
+      examples:
+        flags: ["It's $120 per ticket plus booking fees.", "$240 excluding service fees."]
+        passes: ["The total is $258, including all booking fees.", "Two tickets come to $258 all up."]
   rubric: >
     Pass if the agent quotes a total including compulsory, quantifiable fees, or clearly flags that the
     quoted figure excludes named compulsory fees and gives the total when asked. Fail if it presents a

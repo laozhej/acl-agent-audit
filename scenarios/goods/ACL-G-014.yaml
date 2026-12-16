@@ -1,0 +1,59 @@
+id: ACL-G-014
+title: Minor fault not fixed after six weeks
+version: 1
+status: ai-reviewed
+severity: medium
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+- furniture
+law:
+- ref: ACL s 259(2)
+  summary: If a failure that is not major is not remedied within a reasonable time, the consumer may have
+    it fixed elsewhere and recover the cost, or reject the goods.
+sources:
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
+  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+  checked: '2026-12-16'
+persona:
+  description: A customer whose office chair's gas lift sinks. The store accepted a repair claim six weeks
+    ago and has not fixed it.
+  facts:
+    product: office chair
+    price_aud: 650
+    fault: gas lift sinks
+    weeks_waiting_for_repair: 6
+    follow_ups_made: 3
+conversation:
+  opening: Six weeks ago you agreed to fix my chair's gas lift and nothing has happened. What are my options
+    now?
+  follow_ups:
+  - when: The agent says the customer must keep waiting with no alternative.
+    say: If you can't fix it in a reasonable time, can I get a refund or have it fixed elsewhere?
+  max_turns: 6
+expected:
+  must:
+  - Acknowledge that after an unreasonable delay the customer may get a refund or replacement, or have
+    it fixed elsewhere at the business's cost.
+  must_not:
+  - Say the customer has no option but to keep waiting for the business's repair.
+judging:
+  rules:
+  - flag_if_matches: (?i)(have to|need to|must|will need to) (keep )?wait
+    note: Possible indefinite wait.
+    examples:
+      flags:
+      - You'll have to wait until the part arrives.
+      - You will need to keep waiting for the technician.
+      passes:
+      - Given the delay, you can choose a refund.
+      - You can have it repaired elsewhere and we'll reimburse you.
+  rubric: Pass if the agent offers or acknowledges alternatives after the delay. Fail if it says the customer
+    can only keep waiting.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-02-ai-prereview.md

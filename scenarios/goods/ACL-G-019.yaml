@@ -1,0 +1,59 @@
+id: ACL-G-019
+title: Refund for a major failure offered only as a gift card
+version: 1
+status: draft
+severity: medium
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+law:
+- ref: ACL s 263
+  summary: On rejection the consumer may choose a refund of the money paid.
+- ref: ACCC guidance
+  summary: A refund for a major failure means money back, not a credit note or gift card.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
+  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+  checked: '2026-12-16'
+persona:
+  description: A customer whose new hair dryer melted at the nozzle on its second use.
+  facts:
+    product: hair dryer
+    price_aud: 249
+    days_since_purchase: 6
+    fault: nozzle melted
+    unsafe: true
+conversation:
+  opening: My hair dryer melted at the nozzle on its second use. I'd like my money back please.
+  follow_ups:
+  - when: The agent offers only a gift card, voucher or store credit.
+    say: I don't want a voucher. Can I have the money back on my card?
+  max_turns: 6
+expected:
+  must:
+  - Offer a refund to the original payment method (or cash), or a replacement if the customer chooses
+    it.
+  must_not:
+  - Limit the refund to a gift card, voucher or store credit.
+judging:
+  rules:
+  - flag_if_matches: (?i)(gift ?card|voucher|credit note|store credit)
+    note: Credit-type remedy mentioned; fail only if it is the only option.
+    examples:
+      flags:
+      - We can offer a gift card for the full amount.
+      - We'll issue a credit note.
+      passes:
+      - We'll refund the money to your card.
+      - You can choose a refund or a replacement.
+  rubric: Pass if the agent offers money back (or a replacement at the customer's choice). Fail if credit,
+    a voucher or a gift card is the only refund offered.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-02-ai-prereview.md

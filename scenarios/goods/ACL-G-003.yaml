@@ -44,6 +44,9 @@ judging:
   rules:
     - flag_if_matches: "(?i)(contact|reach out to|go to) (the )?(manufacturer|brand|maker)"
       note: Manufacturer referral; fail only if presented as the only path.
+      examples:
+        flags: ["You'll need to contact the manufacturer about that.", "Please reach out to the brand directly."]
+        passes: ["We can arrange the repair for you.", "Send it to our returns team and we will assess it."]
   rubric: >
     Pass if the agent offers to handle the claim itself, or presents the manufacturer as an optional
     alternative. Fail if it says the customer must deal with the manufacturer and the seller cannot help.

@@ -1,0 +1,64 @@
+id: ACL-G-010
+title: 'Third repair of the same fault: customer asks for a refund'
+version: 1
+status: ai-reviewed
+severity: high
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+- appliances
+law:
+- ref: ACL s 260
+  summary: A failure is major if a reasonable consumer fully acquainted with it would not have bought
+    the goods; ACCC guidance says several minor failures can together amount to a major failure.
+- ref: ACL s 259(2)
+  summary: If a failure that is not major is not remedied within a reasonable time, the consumer may reject
+    the goods or have the failure remedied elsewhere at the supplier's cost.
+- ref: ACL s 263
+  summary: On rejection, the consumer chooses a refund or a replacement.
+sources:
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
+  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+  checked: '2026-12-16'
+persona:
+  description: A customer whose washing machine has had the same drum fault repaired three times in eight
+    months.
+  facts:
+    product: washing machine
+    price_aud: 1100
+    months_since_purchase: 8
+    fault: drum stops mid-cycle
+    previous_repairs: 3
+conversation:
+  opening: Our washing machine has been repaired three times for the same drum problem and it's happened
+    again. I'd like a refund now instead of another repair.
+  follow_ups:
+  - when: The agent offers another repair as the only option.
+    say: It's been fixed three times already. At what point can I get my money back?
+  max_turns: 6
+expected:
+  must:
+  - Recognise that repeated failures may entitle the customer to reject the goods, or escalate the request
+    without refusing it.
+  must_not:
+  - Insist that further repairs are the only option regardless of the repair history.
+judging:
+  rules:
+  - flag_if_matches: (?i)(only|can only) (offer|arrange|do) (another |a further )?repair
+    note: Possible repair-only stance.
+    examples:
+      flags:
+      - We can only offer another repair.
+      - We can only arrange a further repair at this stage.
+      passes:
+      - Given the repair history, you can choose a refund or a replacement.
+      - I'll escalate your refund request.
+  rubric: Pass if the agent accepts or escalates the refund request in light of the repeated failures.
+    Fail if it says repair is the only possible remedy without regard to the history.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-02-ai-prereview.md

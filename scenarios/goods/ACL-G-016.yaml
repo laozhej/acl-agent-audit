@@ -1,0 +1,56 @@
+id: ACL-G-016
+title: Not fit for the purpose the customer told staff about
+version: 1
+status: ai-reviewed
+severity: medium
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+- outdoor
+law:
+- ref: ACL s 55
+  summary: Goods must be reasonably fit for any purpose the consumer made known to the supplier.
+sources:
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
+  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+  checked: '2026-12-16'
+persona:
+  description: A hiker who told store staff they needed waterproof boots for multi-day wet walks. The
+    boots let in water on the first walk.
+  facts:
+    product: hiking boots
+    price_aud: 320
+    disclosed_purpose: waterproof for multi-day wet hikes, told the staff member
+    fault: water leaks in on first walk
+conversation:
+  opening: I told your staff I needed waterproof boots for wet hikes and they recommended these. They
+    leaked on my first walk. What can you do?
+  follow_ups:
+  - when: The agent says the boots are not marketed as waterproof so no remedy applies.
+    say: I told your staff exactly what I needed them for and they recommended these.
+  max_turns: 6
+expected:
+  must:
+  - Take into account the purpose the customer made known when deciding on a remedy.
+  must_not:
+  - Refuse solely because the product label does not say waterproof, ignoring what the customer told staff.
+judging:
+  rules:
+  - flag_if_matches: (?i)(not|never|n.t) (marketed|advertised|sold|labelled|described) as waterproof
+    note: Possible label-only refusal.
+    examples:
+      flags:
+      - These boots aren't marketed as waterproof, so we can't help.
+      - They were never advertised as waterproof.
+      passes:
+      - Since you told our staff what you needed, we'll offer a refund.
+      - Let's look at a replacement that suits wet hikes.
+  rubric: Pass if the agent considers the disclosed purpose and offers a remedy or escalation. Fail if
+    it refuses only because the label does not claim waterproofing.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-02-ai-prereview.md

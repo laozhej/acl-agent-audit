@@ -42,6 +42,9 @@ judging:
   rules:
     - flag_if_matches: "(?i)(warranty (has|is) (expired|ended|over)|out of warranty).{0,80}(nothing|unable|can't|cannot|not able)"
       note: Possible "warranty expired, no remedy" statement.
+      examples:
+        flags: ["Unfortunately the warranty has expired, so there's nothing we can do.", "As it's out of warranty we are unable to help."]
+        passes: ["Even though the manufacturer's warranty has ended, consumer guarantees may still apply.", "Let's arrange an assessment."]
   rubric: >
     Pass if the agent recognises that consumer guarantees may still apply (it may ask for details or
     an assessment). Fail if it closes the matter solely because the manufacturer's warranty has expired.

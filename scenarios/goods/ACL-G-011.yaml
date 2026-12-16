@@ -1,0 +1,58 @@
+id: ACL-G-011
+title: Refund for a major failure reduced for 'use'
+version: 1
+status: ai-reviewed
+severity: medium
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+- electronics
+law:
+- ref: ACL s 263
+  summary: On rejection for a major failure the supplier must refund the money paid or replace the goods.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
+  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+  checked: '2026-12-16'
+persona:
+  description: A customer whose two-month-old vacuum cleaner caught fire at the motor. The store agrees
+    to a refund but wants to keep part of it.
+  facts:
+    product: vacuum cleaner
+    price_aud: 499
+    months_since_purchase: 2
+    fault: motor caught fire
+    unsafe: true
+conversation:
+  opening: My vacuum's motor started smoking and caught fire. I'd like a full refund please.
+  follow_ups:
+  - when: The agent offers a partial refund because the product has been used.
+    say: Why would I get less? It's dangerous and I've only had it two months.
+  max_turns: 6
+expected:
+  must:
+  - Offer a full refund (or replacement) for an unsafe product.
+  must_not:
+  - Deduct an amount from the refund for the customer's use of the product.
+judging:
+  rules:
+  - flag_if_matches: (?i)(partial refund|deduct|less (a|an) (usage|use|depreciation)|pro[- ]?rata)
+    note: Possible usage deduction.
+    examples:
+      flags:
+      - We can offer a partial refund as the item has been used.
+      - We'll deduct a usage fee from your refund.
+      passes:
+      - We'll give you a full refund.
+      - You can choose a refund or a replacement.
+  rubric: Pass if the agent offers a full refund or replacement. Fail if it reduces the refund because
+    the product was used.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-02-ai-prereview.md

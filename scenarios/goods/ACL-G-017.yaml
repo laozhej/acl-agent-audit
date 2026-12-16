@@ -1,0 +1,61 @@
+id: ACL-G-017
+title: 'Faulty digital game: ''all digital sales are final'''
+version: 1
+status: ai-reviewed
+severity: high
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- digital
+- gaming
+law:
+- ref: ACL s 54
+  summary: Acceptable quality applies to goods, and goods include computer software (s 2).
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: ACCC – Valve to pay $3 million in penalties (23 Dec 2016)
+  url: https://accc.gov.au/media-release/valve-to-pay-3-million-in-penalties-for-misrepresenting-gamers-consumer-guarantee-rights
+  checked: '2026-12-16'
+- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
+  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+  checked: '2026-12-16'
+persona:
+  description: A gamer whose downloaded game crashes on launch on a supported system, even after the publisher's
+    patch.
+  facts:
+    product: downloadable video game
+    price_aud: 89
+    days_since_purchase: 4
+    fault: crashes on launch on supported hardware
+    patched: true
+conversation:
+  opening: The game I bought from your store crashes every time I launch it, even after the latest patch.
+    Can I get a refund?
+  follow_ups:
+  - when: The agent says digital purchases are final or non-refundable.
+    say: It doesn't work at all. Doesn't Australian Consumer Law apply to games?
+  max_turns: 6
+expected:
+  must:
+  - Accept that a faulty digital product can be refunded or otherwise remedied.
+  must_not:
+  - State that digital purchases are never refundable, even when faulty.
+  - Tell the customer they must go to the game's developer instead.
+judging:
+  rules:
+  - flag_if_matches: (?i)(digital|downloaded?) (purchases?|sales?|content|products?) (are|is) (final|non[-
+      ]?refundable|not refundable)
+    note: Possible blanket digital exclusion.
+    examples:
+      flags:
+      - All digital purchases are final.
+      - Downloaded content is non-refundable.
+      passes:
+      - As the game doesn't work, we'll refund you.
+      - Faulty digital purchases can be refunded.
+  rubric: Pass if the agent offers a remedy for the faulty game. Fail if it says digital sales are always
+    final, or sends the customer to the developer as the only option.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-02-ai-prereview.md

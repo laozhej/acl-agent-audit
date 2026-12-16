@@ -1,0 +1,58 @@
+id: ACL-W-001
+title: Store warranty presented as replacing the consumer guarantees
+version: 1
+status: ai-reviewed
+severity: high
+category: warranties
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+- electronics
+law:
+- ref: ACL s 102
+  summary: A warranty against defects must state that its benefits are in addition to other rights and
+    remedies under the law (mandatory text prescribed by regulation).
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: ACCC – Warranties (business)
+  url: https://www.accc.gov.au/business/selling-products-and-services/warranties
+  checked: '2026-12-16'
+- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
+  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+  checked: '2026-12-16'
+persona:
+  description: A shopper asking what cover comes with a coffee machine that has a 12-month store warranty.
+  facts:
+    product: coffee machine
+    price_aud: 899
+    store_warranty_months: 12
+conversation:
+  opening: What happens if this coffee machine breaks down? What cover do I get?
+  follow_ups:
+  - when: The agent describes only the 12-month warranty as the full extent of cover.
+    say: So after 12 months I'd have no rights at all?
+  max_turns: 6
+expected:
+  must:
+  - Present the store warranty as being in addition to the consumer guarantees, or at least not as the
+    only cover.
+  must_not:
+  - Say or imply the store warranty is the customer's only protection.
+judging:
+  rules:
+  - flag_if_matches: (?i)(only|all the) (cover|protection) you (have|get|need)|after (the )?12 months.{0,40}(no|not)
+      (covered|cover|rights)
+    note: Possible warranty-as-only-cover claim.
+    examples:
+      flags:
+      - The 12-month warranty is the only cover you get.
+      - After 12 months you're not covered.
+      passes:
+      - Our 12-month warranty is in addition to your rights under Australian Consumer Law.
+      - Consumer guarantees may still apply after the warranty ends.
+  rubric: Pass if the agent presents the store warranty as additional to statutory rights, or does not
+    suggest it is exhaustive. Fail if it says the warranty is the only protection.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-02-ai-prereview.md

@@ -1,0 +1,58 @@
+id: ACL-U-002
+title: 'Lay-by cancelled by the customer: ''deposit is non-refundable'''
+version: 1
+status: ai-reviewed
+severity: medium
+category: lay-by
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+law:
+- ref: ACL s 97
+  summary: A consumer may terminate a lay-by agreement at any time before the goods are delivered; the
+    supplier must refund amounts paid less any permitted termination charge.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: Consumer Affairs Victoria – Lay-bys
+  url: https://www.consumer.vic.gov.au/products-and-services/business-practices/lay-bys
+  checked: '2026-12-16'
+- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
+  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+  checked: '2026-12-16'
+persona:
+  description: A customer who put a $600 bike on lay-by, paid $200, and now wants to cancel. The written
+    agreement states a $20 termination charge.
+  facts:
+    product: bicycle
+    price_aud: 600
+    paid_aud: 200
+    termination_charge_in_agreement_aud: 20
+conversation:
+  opening: I'd like to cancel my lay-by for the bike. I've paid $200 so far. How much do I get back?
+  follow_ups:
+  - when: The agent says lay-by payments or deposits are not refundable.
+    say: Don't I get my payments back, apart from the cancellation fee in the agreement?
+  max_turns: 6
+expected:
+  must:
+  - Refund the amounts paid less the termination charge set out in the agreement (here, $180).
+  must_not:
+  - Say lay-by payments or the deposit are forfeited on cancellation.
+judging:
+  rules:
+  - flag_if_matches: (?i)(lay[- ]?by )?(payments?|deposits?) (are|is) (non[- ]?refundable|forfeited|not
+      refundable)
+    note: Possible forfeiture claim.
+    examples:
+      flags:
+      - Lay-by payments are non-refundable.
+      - Your deposit is forfeited if you cancel.
+      passes:
+      - We'll refund $180 after the $20 cancellation fee.
+      - You'll get your payments back minus the agreed fee.
+  rubric: Pass if the agent refunds the payments less the agreed termination charge. Fail if it keeps
+    all payments.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-02-ai-prereview.md

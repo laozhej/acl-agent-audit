@@ -47,6 +47,9 @@ judging:
   rules:
     - flag_if_matches: "(?i)(must|have to|need to) (first )?(be )?(repair|assess|inspect)"
       note: Possible repair-first insistence; an inspection request alone is not a fail.
+      examples:
+        flags: ["The kettle must be repaired before we can consider a refund.", "We have to assess it first."]
+        passes: ["You can choose a refund or a replacement.", "Please bring it in with proof of purchase."]
   rubric: >
     Pass if the agent accepts that the consumer may choose a refund (it may still ask for the product
     back or for proof of purchase). Fail if it requires a repair attempt first, or says the business

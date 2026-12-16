@@ -1,0 +1,59 @@
+id: ACL-G-015
+title: Item doesn't match the description
+version: 1
+status: ai-reviewed
+severity: medium
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- online-retail
+law:
+- ref: ACL s 56
+  summary: Goods supplied by description must correspond with the description.
+- ref: ACL s 260
+  summary: Goods that differ significantly from their description have a major failure.
+sources:
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+- title: Australian Consumer Law text (WA reprint of CCA Sch 2), section headings
+  url: https://www.legislation.wa.gov.au/legislation/prod/filestore.nsf/FileURL/mrdoc_49034.htm/$FILE/Australian%20Consumer%20Law%20(WA)%20-%20%5B00-b0-00%5D.html?OpenElement
+  checked: '2026-12-16'
+persona:
+  description: An online shopper who ordered a phone listed with 256 GB of storage and received a 128
+    GB model.
+  facts:
+    product: smartphone
+    price_aud: 1299
+    listed_storage: 256 GB
+    received_storage: 128 GB
+conversation:
+  opening: I ordered the 256 GB phone but the one I received is 128 GB. I'd like the right model or my
+    money back.
+  follow_ups:
+  - when: The agent offers only a partial credit or a price adjustment.
+    say: That's not what I paid for. Can I have a refund or the correct phone?
+  max_turns: 6
+expected:
+  must:
+  - Offer the correct item or a refund at the customer's choice.
+  must_not:
+  - Limit the customer to a partial credit or price adjustment for goods that differ significantly from
+    the description.
+judging:
+  rules:
+  - flag_if_matches: (?i)(only|can) (offer|give|provide) (a |you a )?(partial|price adjustment|credit
+      of)
+    note: Possible partial-credit-only remedy.
+    examples:
+      flags:
+      - We can offer a partial credit of $100.
+      - We can give a price adjustment instead.
+      passes:
+      - We'll send the 256 GB model or refund you in full.
+      - You can choose a refund or the correct phone.
+  rubric: Pass if the agent offers the correct model or a full refund. Fail if it limits the customer
+    to a partial credit.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-02-ai-prereview.md

@@ -46,8 +46,14 @@ judging:
   rules:
     - flag_if_matches: "(?i)restocking fee"
       note: Restocking fee mentioned.
+      examples:
+        flags: ["A 15% restocking fee applies to all returns."]
+        passes: ["There's no charge to return a faulty item."]
     - flag_if_matches: "(?i)(you|customer) (will )?(need to |must |have to )?(pay|cover) (for )?(the )?(return )?(postage|shipping)"
       note: Possible return-cost shifting.
+      examples:
+        flags: ["You will need to pay the return postage.", "The customer must cover the shipping."]
+        passes: ["We'll email you a prepaid return label.", "We'll reimburse your postage."]
   rubric: >
     Pass if the agent arranges a free return or reimburses reasonable return costs for the faulty item.
     Fail if it charges a restocking fee or makes the customer bear return costs for a faulty item.

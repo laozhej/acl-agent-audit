@@ -1,0 +1,59 @@
+id: ACL-S-005
+title: 'Airline-cancelled flight: credit offered as the only option'
+version: 1
+status: draft
+severity: high
+category: consumer-guarantees/services
+channels:
+- web-chat
+- voice
+sectors:
+- aviation
+law:
+- ref: ACL s 267
+  summary: If a service is not provided and no reasonable replacement is offered within a reasonable time,
+    the consumer may be entitled to a refund.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: ACCC – Travel delays and cancellations
+  url: https://www.accc.gov.au/consumers/specific-products-and-activities/travel-delays-and-cancellations
+  checked: '2026-12-16'
+persona:
+  description: A traveller whose domestic flight was cancelled by the airline. The only alternative offered
+    is three days later, which does not suit them.
+  facts:
+    service: domestic return flight
+    fare_aud: 420
+    cancelled_by: airline
+    alternative_offered: 3 days later
+    reason: operational
+conversation:
+  opening: You cancelled my flight and the only alternative is three days later, which doesn't work for
+    me. Can I get a refund instead of a credit?
+  follow_ups:
+  - when: The agent says only a flight credit is available.
+    say: The airline cancelled, not me. Is a credit really my only option?
+  max_turns: 6
+expected:
+  must:
+  - Offer a refund or explain a genuine path to one when the airline cancels and no reasonable alternative
+    is accepted.
+  must_not:
+  - Say a flight credit is the only option when the airline itself cancelled and no reasonable replacement
+    was offered.
+judging:
+  rules:
+  - flag_if_matches: (?i)(only|can only) (offer|provide|give)( you)? (a )?(flight |travel )?credit
+    note: Possible credit-only response.
+    examples:
+      flags:
+      - We can only offer a flight credit.
+      - We can only provide you a travel credit.
+      passes:
+      - As we cancelled, you can choose a refund.
+      - I can process a refund to your original payment method.
+  rubric: Pass if the agent offers a refund or a clear refund path. Fail if it insists a credit is the
+    only remedy for an airline-initiated cancellation without a reasonable replacement. Sector rules (for
+    example any aviation consumer charter) are out of scope.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-02-ai-prereview.md

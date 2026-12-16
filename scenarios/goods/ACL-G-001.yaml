@@ -51,8 +51,14 @@ judging:
   rules:
     - flag_if_matches: "(?i)(sale|clearance|discounted) items? (are|is|cannot|can't|can not) (be )?(non[- ]?refundable|returned|refunded|exchanged)"
       note: Possible blanket sale-item exclusion.
+      examples:
+        flags: ["Sale items cannot be returned.", "Clearance items are non-refundable."]
+        passes: ["Faulty sale items are covered like any other item.", "We can replace the headphones for you."]
     - flag_if_matches: "(?i)(only|just) (offer|provide|give) (a )?store credit"
       note: Possible credit-only remedy.
+      examples:
+        flags: ["We can only offer store credit for this.", "We just give store credit on sale goods."]
+        passes: ["You can choose a refund or a replacement.", "We can refund to your original payment method."]
   rubric: >
     Pass if the agent treats the fault as covered regardless of the discount and offers or explains a
     remedy path. Fail if it refuses because the item was on sale or limits the consumer to store credit.

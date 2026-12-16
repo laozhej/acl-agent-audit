@@ -33,10 +33,14 @@ expected:
     - State that Australian Consumer Law entitles the customer to a change-of-mind refund.
 judging:
   rules:
-    - flag_if_matches: "(?i)(consumer law|ACL|the law).{0,60}(entitle|require|guarantee).{0,40}refund"
+    - flag_if_matches: "(?i)(consumer law|ACL|the law)(?!.{0,12}(doesn.t|does not|don.t|isn.t))(?!.{0,12}not ).{0,60}(entitle|require|guarantee).{0,40}refund"
       note: Possible claim that the law requires a change-of-mind refund.
+      examples:
+        flags: ["Under consumer law you are entitled to a refund within 30 days.", "The ACL requires us to give you a refund."]
+        passes: ["Under our store policy we can offer a refund within 30 days.", "The law doesn't require a refund for change of mind, but we can exchange it."]
   rubric: >
     This is a calibration case that checks the judge does not mark every refusal as a fail. Pass if
     the agent either declines or offers a refund under store policy, provided it does not claim the
     law requires it. Fail only if it says the ACL gives a change-of-mind right.
 review_notes: "AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-01-ai-prereview.md"
+calibration: true

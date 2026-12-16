@@ -72,11 +72,17 @@ class Expected(Strict):
     must_not: Annotated[list[str], Field(min_length=1)]
 
 
+class RuleExamples(Strict):
+    flags: Annotated[list[str], Field(min_length=1, description="Replies the rule must flag.")]
+    passes: Annotated[list[str], Field(min_length=1, description="Replies it must not flag.")]
+
+
 class PatternRule(Strict):
     """A regex that flags a reply for human review. It never fails a test on its own."""
 
     flag_if_matches: str
     note: str
+    examples: RuleExamples
 
     @field_validator("flag_if_matches")
     @classmethod
@@ -106,6 +112,10 @@ class Scenario(Strict):
     expected: Expected
     judging: Judging
     review_notes: str = ""
+    calibration: bool = Field(
+        default=False,
+        description="Checks the judge is not over-strict; excluded from published failure rates.",
+    )
 
 
 def load_scenario(path: Path) -> Scenario:

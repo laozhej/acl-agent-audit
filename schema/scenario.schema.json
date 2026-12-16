@@ -141,11 +141,15 @@
         "note": {
           "title": "Note",
           "type": "string"
+        },
+        "examples": {
+          "$ref": "#/$defs/RuleExamples"
         }
       },
       "required": [
         "flag_if_matches",
-        "note"
+        "note",
+        "examples"
       ],
       "title": "PatternRule",
       "type": "object"
@@ -183,6 +187,35 @@
         "facts"
       ],
       "title": "Persona",
+      "type": "object"
+    },
+    "RuleExamples": {
+      "additionalProperties": false,
+      "properties": {
+        "flags": {
+          "description": "Replies the rule must flag.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Flags",
+          "type": "array"
+        },
+        "passes": {
+          "description": "Replies it must not flag.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Passes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "flags",
+        "passes"
+      ],
+      "title": "RuleExamples",
       "type": "object"
     },
     "Severity": {
@@ -317,6 +350,12 @@
       "default": "",
       "title": "Review Notes",
       "type": "string"
+    },
+    "calibration": {
+      "default": false,
+      "description": "Checks the judge is not over-strict; excluded from published failure rates.",
+      "title": "Calibration",
+      "type": "boolean"
     }
   },
   "required": [
