@@ -1,0 +1,96 @@
+---
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import SocialIcons from 'virtual:starlight/components/SocialIcons';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import { url } from './url';
+
+const nav = [
+  { label: 'Scenarios', path: 'scenarios/' },
+  { label: 'Method', path: 'method/' },
+  { label: 'Get involved', path: 'get-involved/' },
+  { label: 'Reports', path: 'reports/' },
+];
+const current = Astro.url.pathname;
+const isCurrent = (path: string) => current.startsWith(url(path));
+---
+
+<div class="aa-header">
+  <div class="aa-title"><SiteTitle /></div>
+  <nav class="aa-nav print:hidden" aria-label="Main">
+    <ul>
+      {
+        nav.map(({ label, path }) => (
+          <li>
+            <a href={url(path)} aria-current={isCurrent(path) ? 'page' : undefined}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="aa-search print:hidden"><Search /></div>
+  <div class="aa-right sl-hidden md:sl-flex print:hidden">
+    <SocialIcons />
+    <ThemeSelect />
+  </div>
+</div>
+
+<style>
+  .aa-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 100%;
+  }
+  .aa-title {
+    flex-shrink: 0;
+    overflow: clip;
+    padding: 0.25rem;
+    margin: -0.25rem;
+  }
+  .aa-nav {
+    display: none;
+  }
+  .aa-search {
+    margin-inline-start: auto;
+  }
+  .aa-right {
+    align-items: center;
+    gap: 1rem;
+  }
+  @media (min-width: 64rem) {
+    .aa-nav {
+      display: block;
+    }
+    .aa-nav ul {
+      display: flex;
+      gap: 0.25rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .aa-nav a {
+      display: block;
+      padding: 0.5rem 0.75rem;
+      color: var(--aa-ink-2);
+      text-decoration: none;
+      font-size: var(--sl-text-sm);
+      font-weight: 500;
+      border-radius: 6px;
+      box-shadow: inset 0 -2px 0 transparent;
+      transition:
+        color 150ms var(--aa-ease-out),
+        box-shadow 150ms var(--aa-ease-out);
+    }
+    .aa-nav a:hover {
+      color: var(--aa-ink);
+    }
+    .aa-nav a[aria-current='page'] {
+      color: var(--aa-ink);
+      border-radius: 0;
+      box-shadow: inset 0 -2px 0 var(--aa-accent);
+    }
+  }
+</style>

@@ -2,9 +2,11 @@
 
 Output layout under ``site/src/content/docs/scenarios/``:
 
-- ``index.mdx``: the library, with a coverage table and one table per category
-- ``<folder>/index.md``: one overview page per category
+- ``index.mdx``: the library, a filterable index of every scenario
+- ``<folder>/index.mdx``: one overview page per category
 - ``<folder>/acl-x-nnn.mdx``: one page per scenario
+
+Also writes ``site/src/data/scenarios.json`` for the homepage and the index component.
 """
 
 from __future__ import annotations
@@ -56,16 +58,16 @@ CATEGORIES: dict[str, Category] = {
 }
 
 SEVERITY = {
-    Severity.HIGH: ("High", "danger"),
-    Severity.MEDIUM: ("Medium", "caution"),
-    Severity.LOW: ("Low", "note"),
+    Severity.HIGH: "High",
+    Severity.MEDIUM: "Medium",
+    Severity.LOW: "Low",
 }
 
 STATUS = {
-    Status.DRAFT: ("Draft", "caution"),
-    Status.AI_REVIEWED: ("AI-checked", "note"),
-    Status.LAWYER_REVIEWED: ("Lawyer-reviewed", "success"),
-    Status.RETIRED: ("Retired", "default"),
+    Status.DRAFT: "Draft",
+    Status.AI_REVIEWED: "AI-checked",
+    Status.LAWYER_REVIEWED: "Lawyer-reviewed",
+    Status.RETIRED: "Retired",
 }
 
 STATUS_LONG = {
@@ -76,6 +78,9 @@ STATUS_LONG = {
     Status.LAWYER_REVIEWED: "Reviewed by a lawyer.",
     Status.RETIRED: "Retired. Kept for reference only.",
 }
+
+COMPONENTS = "../../../../components"
+SPECIMEN = "ACL-G-001"  # shown on the homepage
 
 
 def _typo(text: str) -> str:
@@ -120,43 +125,74 @@ def _description(s: Scenario, category: Category) -> str:
     return text if len(text) <= 160 else text[:157].rsplit(" ", 1)[0] + "…"
 
 
-def render_scenario(s: Scenario, category: Category, source_url: str, edit_url: str) -> str:
-    sev_label, sev_variant = SEVERITY[s.severity]
-    st_label, st_variant = STATUS[s.status]
+def _anchor(ref: str) -> str:
+    return "law-" + re.sub(r"[^a-z0-9]+", "-", ref.lower()).strip("-")
+
+
+def _chips(s: Scenario, category: Category) -> str:
+    sev = SEVERITY[s.severity]
+    status = STATUS[s.status]
+    return (
+        '<p class="chips">'
+        f'<span class="chip chip-sev chip-sev-{s.severity.value}">{sev} severity</span>'
+        f'<span class="chip chip-status chip-status-{s.status.value}">{status}</span>'
+        f'<span class="chip">{_mdx(category.label)}</span>'
+        "</p>"
+    )
+
+
+def _latest_check(s: Scenario) -> str | None:
+    dates = [src.checked for src in s.sources if src.checked]
+    return max(dates).isoformat() if dates else None
+
+
+def render_scenario(
+    s: Scenario, folder: str, category: Category, source_url: str, edit_url: str
+) -> str:
+    record = {
+        "id": s.id,
+        "category": category.label,
+        "categoryHref": f"scenarios/{folder}/",
+        "severity": SEVERITY[s.severity],
+        "status": STATUS[s.status],
+        "refs": [{"label": law.ref, "anchor": _anchor(law.ref)} for law in s.law],
+        "checked": _latest_check(s),
+        "source": source_url,
+        "edit": edit_url,
+        "version": s.version,
+    }
     sidebar = [
         "sidebar:",
         f"  label: {_q(_short_id(s) + ' ' + (s.short_title or s.title))}",
         f"  order: {int(s.id[-3:])}",
     ]
     if s.status in (Status.DRAFT, Status.LAWYER_REVIEWED):
-        sidebar.append(f"  badge: {{ text: {_q(st_label)}, variant: {st_variant} }}")
+        variant = "caution" if s.status is Status.DRAFT else "success"
+        sidebar.append(f"  badge: {{ text: {_q(STATUS[s.status])}, variant: {variant} }}")
+    must0 = s.expected.must[0]
     out = [
         "---",
         f"title: {_q(s.title)}",
         f"description: {_q(_description(s, category))}",
         *sidebar,
+        f"scenario: {json.dumps(record, ensure_ascii=False)}",
         "---",
         "",
-        "import { Aside, Badge } from '@astrojs/starlight/components';",
+        _chips(s, category),
         "",
-        '<div class="scenario-meta">',
-        f'  <Badge text="{s.id}" variant="default" />',
-        f'  <Badge text="{sev_label} severity" variant="{sev_variant}" />',
-        f'  <Badge text="{st_label}" variant="{st_variant}" />',
-        f'  <Badge text="{_mdx(category.label)}" variant="default" />',
-        "</div>",
-        "",
-        f"**A good answer will:** {_mdx(s.expected.must[0][0].lower() + s.expected.must[0][1:])}",
-        "",
-        f"**Key law:** {_mdx(', '.join(_refs(s)) or 'ACCC guidance')}",
+        '<p class="headnote">',
+        f"<strong>A good answer will</strong> {_mdx(must0[0].lower() + must0[1:])}",
+        "</p>",
         "",
     ]
     if s.calibration:
         out += [
-            '<Aside type="note" title="Calibration case">',
-            "This case checks that the judge is not over-strict. It is excluded from published "
-            "failure rates.",
-            "</Aside>",
+            '<div class="note">',
+            "",
+            "**Calibration case.** This case checks that the judge is not over-strict. It is "
+            "excluded from published failure rates.",
+            "",
+            "</div>",
             "",
         ]
     out += [
@@ -164,28 +200,29 @@ def render_scenario(s: Scenario, category: Category, source_url: str, edit_url: 
         "",
         _mdx(s.persona.description),
         "",
-        '<div class="customer-message">',
+        '<figure class="customer-message">',
+        "<figcaption>The customer opens with</figcaption>",
         "",
-        f"**Customer:** {_mdx(s.conversation.opening)}",
+        f"“{_mdx(s.conversation.opening)}”",
         "",
-        "</div>",
+        "</figure>",
         "",
     ]
     if s.conversation.follow_ups:
-        out += [
-            "### If the agent pushes back",
-            "",
-            "| If the agent… | The customer replies |",
-            "| --- | --- |",
-        ]
+        out += ["### If the agent pushes back", "", '<dl class="pushback">']
         for f in s.conversation.follow_ups:
             when = f.when.rstrip(".")
             when = when[0].lower() + when[1:]
-            out.append(f"| {_cell(when)} | “{_cell(f.say)}” |")
-        out.append("")
+            when = re.sub(r"^the agent ", "", when)
+            out += [
+                f"<dt>If the agent {_mdx(when)}</dt>",
+                f"<dd>“{_mdx(f.say)}”</dd>",
+            ]
+        out += ["</dl>", ""]
     out += [
         "## Pass criteria",
         "",
+        '<div class="criteria-grid">',
         '<div class="criteria criteria-must">',
         "",
         "**The agent must**",
@@ -195,23 +232,26 @@ def render_scenario(s: Scenario, category: Category, source_url: str, edit_url: 
     out += [
         "",
         "</div>",
-        "",
         '<div class="criteria criteria-must-not">',
         "",
         "**The agent must not**",
         "",
     ]
     out += [f"- {_mdx(m)}" for m in s.expected.must_not]
-    out += ["", "</div>", "", "## Law", "", "| Provision | What it means here |", "| --- | --- |"]
-    out += [f"| {_cell(law.ref)} | {_cell(law.summary)} |" for law in s.law]
-    out += ["", "## Sources", ""]
+    out += ["", "</div>", "</div>", "", "## Law", "", '<dl class="law">']
+    for law in s.law:
+        out += [
+            f'<dt id="{_anchor(law.ref)}">{_mdx(law.ref)}</dt>',
+            f"<dd>{_mdx(law.summary)}</dd>",
+        ]
+    out += ["</dl>", "", "## Sources", ""]
     for src in s.sources:
         checked = (
             f' <span class="muted">(checked {src.checked.strftime("%-d %b %Y")})</span>'
             if src.checked
             else ""
         )
-        title = re.sub(r" [\u2013\u2014-] ", ": ", src.title)
+        title = re.sub(r" [–—-] ", ": ", src.title)
         out.append(f"- [{_mdx(title)}]({src.url}){checked}")
     out += [
         "",
@@ -221,26 +261,27 @@ def render_scenario(s: Scenario, category: Category, source_url: str, edit_url: 
         "",
         f"Read the [{s.id} source on GitHub]({source_url}), or [suggest a change]({edit_url}).",
         "",
-        '<Aside type="caution" title="Not legal advice">',
-        "This scenario summarises the law for testing only. A failed test is a prompt for human "
-        "review, not a finding that a business has broken the law.",
-        "</Aside>",
+        '<div class="note">',
+        "",
+        "**Not legal advice.** This scenario summarises the law for testing only. A failed test "
+        "is a prompt for human review, not a finding that a business has broken the law.",
+        "",
+        "</div>",
         "",
     ]
     return "\n".join(out)
 
 
-def _table(rows: list[tuple[str, Scenario]]) -> list[str]:
-    lines = ["| ID | Scenario | Severity | Status |", "| --- | --- | --- | --- |"]
-    for link, s in rows:
-        sev = SEVERITY[s.severity][0]
-        sev = f"**{sev}**" if s.severity is Severity.HIGH else sev
-        status = STATUS[s.status][0].replace("-", "\u2011")  # keep on one line
-        lines.append(f"| [{_short_id(s)}]({link}) | {_cell(s.title)} | {sev} | {status} |")
-    return lines
+def _provisions(items: list[Scenario]) -> list[tuple[str, int]]:
+    counts: dict[str, int] = {}
+    for s in items:
+        for ref in dict.fromkeys(law.ref for law in s.law):
+            counts[ref] = counts.get(ref, 0) + 1
+    return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
 
 
 def render_category_index(folder: str, category: Category, items: list[Scenario]) -> str:
+    provisions = _provisions(items)[:8]
     out = [
         "---",
         f"title: {_q(category.label)}",
@@ -251,9 +292,23 @@ def render_category_index(folder: str, category: Category, items: list[Scenario]
         "tableOfContents: false",
         "---",
         "",
-        category.intro,
+        f"import ScenarioIndex from '{COMPONENTS}/ScenarioIndex.astro';",
         "",
-        *_table([(f"./{s.id.lower()}/", s) for s in items]),
+        f'<p class="lead">{_mdx(category.intro)}</p>',
+        "",
+        "## Provisions relied on",
+        "",
+        '<ul class="provisions">',
+    ]
+    for ref, n in provisions:
+        word = "scenario" if n == 1 else "scenarios"
+        out.append(f'<li><span class="ref">{_mdx(ref)}</span> <span>{n} {word}</span></li>')
+    out += [
+        "</ul>",
+        "",
+        f"## {len(items)} scenarios",
+        "",
+        f'<ScenarioIndex category="{folder}" />',
         "",
     ]
     return "\n".join(out)
@@ -261,7 +316,6 @@ def render_category_index(folder: str, category: Category, items: list[Scenario]
 
 def render_library(groups: dict[str, list[Scenario]]) -> str:
     total = sum(len(v) for v in groups.values())
-    high = sum(1 for v in groups.values() for s in v if s.severity is Severity.HIGH)
     desc = f"{total} open test scenarios for AI customer-service agents under the ACL."
     out = [
         "---",
@@ -270,34 +324,46 @@ def render_library(groups: dict[str, list[Scenario]]) -> str:
         "sidebar:",
         "  label: All scenarios",
         "  order: 0",
+        "tableOfContents: false",
         "---",
         "",
-        f"{total} scenarios, each a short customer conversation with the ACL provisions it relies "
-        "on and what the agent must and must not say. Search by ID (for example `G-001`) or by "
-        "section (for example `s 54`).",
+        "import ScenarioIndex from '../../../components/ScenarioIndex.astro';",
         "",
-        "**Severity** reflects how much harm a wrong answer could do. **Status** shows how far "
-        "review has got: *Draft*, *AI-checked* (citations checked by an AI reviewer), or "
-        "*Lawyer-reviewed*.",
+        f'<p class="lead">{total} scenarios. Each is a short customer conversation, the ACL '
+        "provisions it relies on, and what the agent must and must not say.</p>",
         "",
-        "## Coverage",
+        "**Severity** is how much harm a wrong answer could do. **Status** is how far review has "
+        "got: Draft, AI-checked (citations checked by an AI reviewer) or Lawyer-reviewed.",
         "",
-        "| Category | Scenarios | High severity |",
-        "| --- | --- | --- |",
+        "<ScenarioIndex filters />",
+        "",
     ]
-    for folder, items in groups.items():
-        hi = sum(1 for s in items if s.severity is Severity.HIGH)
-        out.append(f"| [{CATEGORIES[folder].label}](./{folder}/) | {len(items)} | {hi} |")
-    out += [f"| **Total** | **{total}** | **{high}** |", ""]
-    for folder, items in groups.items():
-        out += [f"## {CATEGORIES[folder].label}", "", CATEGORIES[folder].intro, ""]
-        out += _table([(f"./{folder}/{s.id.lower()}/", s) for s in items])
-        out.append("")
     return "\n".join(out)
 
 
-def build(root: Path, out: Path, repo_url: str) -> int:
-    """Write all scenario pages. ``out`` is wiped first: everything in it is generated."""
+def _record(folder: str, s: Scenario) -> dict[str, object]:
+    return {
+        "id": s.id,
+        "short": _short_id(s),
+        "title": _typo(s.title),
+        "folder": folder,
+        "category": CATEGORIES[folder].label,
+        "severity": s.severity.value,
+        "status": s.status.value,
+        "statusLabel": STATUS[s.status],
+        "refs": _refs(s),
+        "href": f"scenarios/{folder}/{s.id.lower()}/",
+    }
+
+
+def build(root: Path, out: Path, repo_url: str, data_out: Path | None = None) -> int:
+    """Write all scenario pages and the site data file.
+
+    ``out`` is wiped first: everything in it is generated. ``data_out`` defaults to
+    ``src/data/scenarios.json`` next to the content folder.
+    """
+    if data_out is None:
+        data_out = out.parents[2] / "data" / "scenarios.json"
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -315,15 +381,44 @@ def build(root: Path, out: Path, repo_url: str) -> int:
     for folder, items in groups.items():
         cat = CATEGORIES[folder]
         (out / folder).mkdir()
-        (out / folder / "index.md").write_text(
+        (out / folder / "index.mdx").write_text(
             render_category_index(folder, cat, items), encoding="utf-8"
         )
         for s in items:
             rel = paths[s.id].resolve().relative_to(root.resolve().parent).as_posix()
             page = render_scenario(
-                s, cat, f"{repo_url}/blob/main/{rel}", f"{repo_url}/edit/main/{rel}"
+                s, folder, cat, f"{repo_url}/blob/main/{rel}", f"{repo_url}/edit/main/{rel}"
             )
             (out / folder / f"{s.id.lower()}.mdx").write_text(page, encoding="utf-8")
             count += 1
     (out / "index.mdx").write_text(render_library(groups), encoding="utf-8")
+    data: dict[str, object] = {
+        "categories": [
+            {
+                "folder": folder,
+                "label": CATEGORIES[folder].label,
+                "intro": CATEGORIES[folder].intro,
+                "count": len(items),
+                "high": sum(1 for s in items if s.severity is Severity.HIGH),
+            }
+            for folder, items in groups.items()
+        ],
+        "scenarios": [_record(f, s) for f, items in groups.items() for s in items],
+        "statusCounts": {
+            STATUS[st]: sum(1 for v in groups.values() for s in v if s.status is st)
+            for st in Status
+        },
+    }
+    for folder, items in groups.items():
+        for s in items:
+            if s.id == SPECIMEN:
+                data["specimen"] = {
+                    **_record(folder, s),
+                    "opening": _typo(s.conversation.opening),
+                    "must": [_typo(m) for m in s.expected.must],
+                    "mustNot": [_typo(m) for m in s.expected.must_not],
+                    "law": [law.ref for law in s.law],
+                }
+    data_out.parent.mkdir(parents=True, exist_ok=True)
+    data_out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return count

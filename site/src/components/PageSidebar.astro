@@ -1,0 +1,113 @@
+---
+import Default from '@astrojs/starlight/components/PageSidebar.astro';
+import { url } from './url';
+
+const record = Astro.locals.starlightRoute.entry.data.scenario;
+const fmt = (iso: string) =>
+  new Date(iso + 'T00:00:00').toLocaleDateString('en-AU', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+---
+
+{
+  record ? (
+    <aside class="facts right-sidebar-panel sl-hidden lg:sl-block" aria-label="Scenario record">
+      <h2>Record</h2>
+      <dl>
+        <dt>ID</dt>
+        <dd class="mono">{record.id}</dd>
+        <dt>Category</dt>
+        <dd>
+          <a href={url(record.categoryHref)}>{record.category}</a>
+        </dd>
+        <dt>Severity</dt>
+        <dd>{record.severity}</dd>
+        <dt>Review status</dt>
+        <dd>{record.status}</dd>
+        <dt>Key law</dt>
+        <dd>
+          <ul>
+            {record.refs.map((r) => (
+              <li>
+                <a class="mono" href={`#${r.anchor}`}>
+                  {r.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </dd>
+        {record.checked && (
+          <>
+            <dt>Sources checked</dt>
+            <dd>
+              <time datetime={record.checked}>{fmt(record.checked)}</time>
+            </dd>
+          </>
+        )}
+        <dt>Version</dt>
+        <dd>{record.version}</dd>
+      </dl>
+      <p class="facts-links">
+        <a href={record.source}>View source</a>
+        <a href={record.edit}>Suggest a change</a>
+      </p>
+    </aside>
+  ) : (
+    <Default />
+  )
+}
+
+<style>
+  .facts {
+    padding: 1rem var(--sl-sidebar-pad-x);
+    width: var(--sl-sidebar-width);
+    font-size: var(--sl-text-sm);
+  }
+  .facts h2 {
+    font-size: var(--sl-text-h5);
+    margin-bottom: 0.75rem;
+  }
+  .facts dl {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin: 0;
+  }
+  .facts dt {
+    color: var(--aa-muted);
+    font-size: var(--sl-text-xs);
+    margin-top: 0.75rem;
+  }
+  .facts dd {
+    margin: 0.1rem 0 0;
+    color: var(--aa-ink);
+  }
+  .facts ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .facts a {
+    color: var(--aa-ink);
+    text-underline-offset: 0.18em;
+    text-decoration-color: var(--aa-rule-strong);
+  }
+  .facts a:hover {
+    text-decoration-color: var(--aa-accent);
+  }
+  .facts-links {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--aa-rule);
+  }
+  .facts-links a {
+    padding-block: 0.25rem;
+  }
+  .mono {
+    font-family: var(--aa-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

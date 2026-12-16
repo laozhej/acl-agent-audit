@@ -1,0 +1,271 @@
+---
+import data from '../data/scenarios.json';
+import { url } from './url';
+
+interface Props {
+  category?: string;
+  filters?: boolean;
+}
+const { category, filters = false } = Astro.props;
+const rows = data.scenarios.filter((s) => !category || s.folder === category);
+const sevLabel: Record<string, string> = { high: 'High', medium: 'Medium', low: 'Low' };
+---
+
+<div class="sx" data-sx>
+  {
+    filters && (
+      <form class="sx-filters" role="search" aria-label="Filter scenarios" hidden data-sx-form>
+        <label>
+          <span>Search</span>
+          <input type="search" name="q" placeholder="ID, words or section, e.g. s 54" autocomplete="off" />
+        </label>
+        <label>
+          <span>Category</span>
+          <select name="category">
+            <option value="">All</option>
+            {data.categories.map((c) => (
+              <option value={c.folder}>{c.label}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>Severity</span>
+          <select name="severity">
+            <option value="">All</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </label>
+        <label>
+          <span>Status</span>
+          <select name="status">
+            <option value="">All</option>
+            <option value="draft">Draft</option>
+            <option value="ai-reviewed">AI-checked</option>
+            <option value="lawyer-reviewed">Lawyer-reviewed</option>
+          </select>
+        </label>
+      </form>
+    )
+  }
+  {
+    filters && (
+      <p class="sx-count" aria-live="polite" data-sx-count>
+        Showing all {rows.length} scenarios.
+      </p>
+    )
+  }
+  <table class="sx-table">
+    <thead>
+      <tr>
+        <th scope="col">ID</th>
+        <th scope="col">Scenario</th>
+        {!category && <th scope="col">Category</th>}
+        <th scope="col">Key law</th>
+        <th scope="col">Severity</th>
+        <th scope="col">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((s) => (
+          <tr
+            data-category={s.folder}
+            data-severity={s.severity}
+            data-status={s.status}
+            data-text={`${s.id} ${s.short} ${s.title} ${s.refs.join(' ')}`.toLowerCase()}
+          >
+            <td class="sx-id">
+              <a href={url(s.href)}>{s.short}</a>
+            </td>
+            <td class="sx-title" data-label="Scenario">
+              <a href={url(s.href)} tabindex="-1">
+                {s.title}
+              </a>
+            </td>
+            {!category && <td class="sx-cat" data-label="Category">{s.category}</td>}
+            <td class="sx-refs" data-label="Key law">
+              {s.refs.map((r, i) => (
+                <>
+                  <span class="nw">{r}</span>
+                  {i < s.refs.length - 1 ? ', ' : ''}
+                </>
+              ))}
+            </td>
+            <td data-label="Severity">
+              <span class={`chip chip-sev chip-sev-${s.severity}`}>{sevLabel[s.severity]}</span>
+            </td>
+            <td data-label="Status">
+              <span class={`chip chip-status chip-status-${s.status}`}>{s.statusLabel}</span>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  {filters && <p class="sx-empty" hidden data-sx-empty>No scenarios match. Clear a filter to see more.</p>}
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sx]')) {
+    const form = root.querySelector<HTMLFormElement>('[data-sx-form]');
+    if (!form) continue;
+    const count = root.querySelector<HTMLElement>('[data-sx-count]')!;
+    const empty = root.querySelector<HTMLElement>('[data-sx-empty]')!;
+    const rows = [...root.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+    form.hidden = false;
+    const params = new URLSearchParams(location.search);
+    for (const el of form.elements) {
+      const input = el as HTMLInputElement;
+      if (input.name && params.has(input.name)) input.value = params.get(input.name) ?? '';
+    }
+    const apply = () => {
+      const f = new FormData(form);
+      const q = String(f.get('q') ?? '').trim().toLowerCase();
+      const want = (k: string) => String(f.get(k) ?? '');
+      let shown = 0;
+      for (const row of rows) {
+        const ok =
+          (!q || (row.dataset.text ?? '').includes(q)) &&
+          (!want('category') || row.dataset.category === want('category')) &&
+          (!want('severity') || row.dataset.severity === want('severity')) &&
+          (!want('status') || row.dataset.status === want('status'));
+        row.hidden = !ok;
+        if (ok) shown++;
+      }
+      count.textContent =
+        shown === rows.length ? `Showing all ${rows.length} scenarios.` : `Showing ${shown} of ${rows.length} scenarios.`;
+      empty.hidden = shown !== 0;
+    };
+    form.addEventListener('input', apply);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    apply();
+  }
+</script>
+
+<style>
+  .sx-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.75rem 1rem;
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: var(--aa-paper-2);
+    border: 1px solid var(--aa-rule);
+    border-radius: 8px;
+  }
+  .sx-filters label:first-child {
+    grid-column: 1 / -1;
+  }
+  .sx-filters label {
+    display: grid;
+    gap: 0.3rem;
+    font-size: var(--sl-text-sm);
+    font-weight: 500;
+    color: var(--aa-ink-2);
+  }
+  .sx-filters input,
+  .sx-filters select {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.6rem;
+    font: inherit;
+    font-weight: 400;
+    color: var(--aa-ink);
+    background: var(--aa-paper);
+    border: 1px solid var(--aa-control);
+    border-radius: 6px;
+  }
+  .sx-count {
+    margin-top: 1rem;
+    font-size: var(--sl-text-sm);
+    color: var(--aa-muted);
+  }
+  .sx-table {
+    display: table;
+    width: 100%;
+    margin-top: 1rem;
+    border-collapse: collapse;
+    font-size: var(--sl-text-base);
+  }
+  .sx-table th {
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    color: var(--aa-muted);
+    text-align: start;
+    border-bottom: 1px solid var(--aa-rule-strong);
+  }
+  .sx-table th,
+  .sx-table td {
+    padding: 0.7rem 0.75rem 0.7rem 0;
+    vertical-align: top;
+    border-bottom: 1px solid var(--aa-rule);
+  }
+  .sx-table tr:hover td {
+    background: color-mix(in srgb, var(--aa-accent) 4%, transparent);
+  }
+  .sx-id {
+    font-family: var(--aa-font-mono);
+    font-size: var(--sl-text-sm);
+    white-space: nowrap;
+  }
+  .sx-title a {
+    color: var(--aa-ink);
+    text-decoration: none;
+  }
+  .sx-title a:hover {
+    text-decoration: underline;
+  }
+  .sx-refs,
+  .sx-cat {
+    font-size: var(--sl-text-sm);
+    color: var(--aa-ink-2);
+  }
+  .sx-refs {
+    font-variant-numeric: tabular-nums;
+  }
+  .nw {
+    white-space: nowrap;
+  }
+  .sx-empty {
+    margin-top: 1rem;
+    color: var(--aa-muted);
+  }
+  @media (max-width: 48rem) {
+    .sx-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .sx-table,
+    .sx-table tbody,
+    .sx-table tr,
+    .sx-table td {
+      display: block;
+    }
+    .sx-table tr {
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--aa-rule);
+    }
+    .sx-table tr[hidden] {
+      display: none;
+    }
+    .sx-table td {
+      border: 0;
+      padding: 0.1rem 0;
+    }
+    .sx-table td[data-label='Severity'],
+    .sx-table td[data-label='Status'] {
+      display: inline-block;
+      margin-top: 0.35rem;
+      margin-inline-end: 0.35rem;
+    }
+    .sx-cat::before,
+    .sx-refs::before {
+      content: attr(data-label) ': ';
+      color: var(--aa-muted);
+    }
+  }
+</style>

@@ -57,11 +57,13 @@ def main(argv: list[str] | None = None) -> int:
     p_site.add_argument("--root", type=Path, default=Path("scenarios"))
     p_site.add_argument("--out", type=Path, default=Path("site/src/content/docs/scenarios"))
     p_site.add_argument("--repo-url", default="https://github.com/silenceJT/acl-agent-audit")
+    p_site.add_argument("--data", type=Path, default=Path("site/src/data/scenarios.json"))
     args = parser.parse_args(argv)
     if args.command == "validate":
         return validate(args.root)
     if args.command == "site-pages":
-        print(f"Wrote {build_pages(args.root, args.out, args.repo_url)} pages to {args.out}")
+        n = build_pages(args.root, args.out, args.repo_url, args.data)
+        print(f"Wrote {n} pages to {args.out}")
         return 0
     return schema(args.out)
 

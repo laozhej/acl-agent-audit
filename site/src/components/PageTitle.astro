@@ -1,0 +1,34 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { url } from './url';
+
+const record = Astro.locals.starlightRoute.entry.data.scenario;
+---
+
+{
+  record && (
+    <p class="running-head">
+      <a href={url(record.categoryHref)}>{record.category}</a>
+      <span class="running-id">{record.id}</span>
+    </p>
+  )
+}
+<Default />
+
+<style>
+  .running-head {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    margin: 1rem 0 -0.25rem;
+    font-size: var(--sl-text-sm);
+    color: var(--aa-muted);
+  }
+  .running-head a {
+    color: var(--aa-muted);
+  }
+  .running-id {
+    font-family: var(--aa-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

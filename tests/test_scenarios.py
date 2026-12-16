@@ -51,10 +51,13 @@ def test_rule_examples(path: Path) -> None:
 def test_site_pages_render(tmp_path: Path) -> None:
     from acl_audit.site_pages import build
 
-    count = build(ROOT / "scenarios", tmp_path, "https://example.invalid/repo")
+    data = tmp_path / "data.json"
+    count = build(ROOT / "scenarios", tmp_path / "out", "https://example.invalid/repo", data)
     assert count == len(SCENARIOS)
-    page = (tmp_path / "goods" / "acl-g-001.mdx").read_text(encoding="utf-8")
+    page = (tmp_path / "out" / "goods" / "acl-g-001.mdx").read_text(encoding="utf-8")
     assert page.startswith("---\ntitle:")
     assert "https://example.invalid/repo/blob/main/scenarios/goods/ACL-G-001.yaml" in page
-    assert (tmp_path / "index.mdx").exists()
-    assert (tmp_path / "goods" / "index.md").exists()
+    assert (tmp_path / "out" / "index.mdx").exists()
+    assert (tmp_path / "out" / "goods" / "index.mdx").exists()
+    records = json.loads(data.read_text(encoding="utf-8"))["scenarios"]
+    assert len(records) == count

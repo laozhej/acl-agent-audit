@@ -21,7 +21,7 @@ Pattern rules flag replies that look wrong, but they never fail a test on their 
 
 A person reads every full transcript before anything counts as a failure. Calibration cases check that the judge is not over-strict.
 
-## 5. Publish carefully
+## 5. Publish in stages
 
 The first reports contain anonymised statistics only. Before any business is named, it is told and given time to respond.
 

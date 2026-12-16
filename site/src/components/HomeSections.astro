@@ -1,0 +1,71 @@
+---
+import data from '../data/scenarios.json';
+import { url } from './url';
+const { section } = Astro.props as { section: 'categories' | 'audiences' };
+
+const audiences = [
+  {
+    who: 'Legal reviewers',
+    what: 'Check the law behind one scenario.',
+    time: 'About 10 minutes',
+    href: 'get-involved/reviewers/',
+    action: 'How to review',
+  },
+  {
+    who: 'Businesses',
+    what: 'Run the scenarios against your own agent before launch.',
+    time: 'An afternoon',
+    href: 'get-involved/businesses/',
+    action: 'Test your agent',
+  },
+  {
+    who: 'Advocates and journalists',
+    what: 'See how answers are judged and what will be published.',
+    time: 'Five minutes',
+    href: 'method/',
+    action: 'Read the method',
+  },
+  {
+    who: 'Contributors',
+    what: 'Write a new scenario or improve an existing one.',
+    time: 'About an hour',
+    href: 'get-involved/contributors/',
+    action: 'Contribute',
+  },
+];
+---
+
+{
+  section === 'categories' && (
+    <ul class="index-list">
+      {data.categories.map((c) => (
+        <li>
+          <a href={url(`scenarios/${c.folder}/`)}>
+            <span class="index-name">{c.label}</span>
+            <span class="index-intro">{c.intro}</span>
+            <span class="index-count">
+              {c.count} scenarios, {c.high} high severity
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+{
+  section === 'audiences' && (
+    <ul class="index-list">
+      {audiences.map((a) => (
+        <li>
+          <a href={url(a.href)}>
+            <span class="index-name">{a.who}</span>
+            <span class="index-intro">{a.what}</span>
+            <span class="index-count">
+              {a.time}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

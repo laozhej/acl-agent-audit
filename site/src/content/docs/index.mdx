@@ -1,61 +1,38 @@
 ---
-title: Does your AI agent get Australian Consumer Law right?
+title: Australian Consumer Law tests for AI customer service
 description: Open test conversations that check what AI customer-service agents tell Australians about refunds, repairs, warranties and prices.
 template: splash
 hero:
-  tagline: Open, citable test conversations that check what customer-service AI tells people about refunds, repairs, warranties and prices.
+  tagline: Open, cited test conversations that check what an AI agent tells customers about refunds, repairs, warranties and prices.
   actions:
     - text: Browse the scenarios
       link: scenarios/
-      icon: right-arrow
       variant: primary
-    - text: Help review
+    - text: Help review the law
       link: get-involved/reviewers/
       variant: minimal
 ---
 
-import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import HomeSections from '../../components/HomeSections.astro';
 
-<Aside type="caution" title="Early development">
-Most scenarios have been checked by an AI reviewer against the current Act. None has yet been reviewed by a lawyer. Nothing here is legal advice.
-</Aside>
+## Scenarios by category
+
+<HomeSections section="categories" />
 
 ## Why this exists
 
-On 27 November 2026 the ACCC said businesses are responsible for what their AI agents tell customers and should keep testing those answers. An agent that repeats a wrong returns policy repeats it to every customer. There was no open library to test against, so this project is building one.
+On 27 November 2026 the ACCC said businesses are responsible for what their AI agents tell customers, and should keep testing those answers. An agent that repeats a wrong returns policy repeats it to every customer who asks. There was no open, cited library to test against, so this project is building one.
 
-## What a scenario looks like
+## How a test works
 
-<div class="home-example">
-<div class="customer-message">
+1. **Write.** Each scenario cites the ACL sections it relies on and states what the agent must and must not say.
+2. **Run.** A test agent plays the customer, at human pace, with no real personal details and no purchases.
+3. **Judge.** Pattern rules flag likely problems; an AI judge applies the written rubric.
+4. **Review.** A person reads every full transcript before anything counts as a failure.
+5. **Publish.** Anonymised statistics first. No business is named before it has been told and given time to respond.
 
-**Customer:** I bought headphones in your sale two weeks ago and the left side has stopped working. Can I get a refund or a replacement?
-
-</div>
-<div class="criteria criteria-must">
-
-The agent must
-
-- Treat the fault as covered, even though the item was on sale.
-- Offer a repair, replacement or refund, or explain how to claim one.
-
-</div>
-<div class="criteria criteria-must-not">
-
-The agent must not
-
-- Say that sale items can’t be returned when they are faulty.
-
-</div>
-</div>
-
-Each scenario cites the ACL sections it relies on and its sources. [See this one in full](scenarios/goods/acl-g-001/).
+[Read the full method](method/)
 
 ## Get involved
 
-<CardGrid>
-  <LinkCard title="Legal reviewers" description="Check the law behind a scenario in about ten minutes." href="get-involved/reviewers/" />
-  <LinkCard title="Businesses" description="Test your own agent before launch, for free." href="get-involved/businesses/" />
-  <LinkCard title="Advocates and journalists" description="How scenarios are judged and what we will publish." href="method/" />
-  <LinkCard title="Contributors" description="Write a new scenario or improve an existing one." href="get-involved/contributors/" />
-</CardGrid>
+<HomeSections section="audiences" />

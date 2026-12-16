@@ -1,238 +1,588 @@
 /*
- * ACL Agent Audit theme.
- * A civic reference site: read mode, calm and precise. Eucalyptus teal accent,
- * Public Sans for text, Source Serif 4 for headings, self-hosted (no font CDN).
- * Reviewed against the hallmark, impeccable, taste-skill and emilkowalski rules:
- * no side stripes, no glyph icons, no dashes or straight quotes in copy,
- * visible focus, press feedback, reduced-motion fallbacks.
+ * ACL Agent Audit: "Compilation" design system. See docs/design.md.
+ * Quiet paper, ink, hairline rules, one earned teal accent.
+ * Newsreader (headings), Public Sans (text), IBM Plex Mono (IDs and sections).
  */
 
+/* ---------- Tokens ---------- */
+
 :root {
-  --sl-font: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --aa-font-display: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
-  --sl-color-accent-low: #123c3a;
-  --sl-color-accent: #5fcfc0;
-  --sl-color-accent-high: #a8e6dc;
-  --sl-content-width: 46rem;
-  --aa-must: #6ee7b7;
-  --aa-must-not: #fca5a5;
-  --aa-bubble: #1b2726;
-  --aa-focus: #5fcfc0;
+  --aa-font-display: 'Newsreader Variable', 'Newsreader Fallback', Georgia, serif;
+  --aa-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --sl-font: 'Public Sans Variable', 'Public Sans Fallback', ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono: var(--aa-font-mono);
   --aa-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --sl-content-width: 46rem;
+
+  /* Dark theme (Starlight's default block). */
+  --aa-paper: #0e1111;
+  --aa-paper-2: #161a1a;
+  --aa-ink: #e8ebe9;
+  --aa-ink-2: #c3c9c6;
+  --aa-muted: #9aa3a0;
+  --aa-rule: #2b3130;
+  --aa-rule-strong: #475050;
+  --aa-control: #6c7471;
+  --aa-accent: #6dc3b8;
+  --aa-accent-soft: #12312e;
+  --aa-must-not: #f2a094;
+
+  --sl-color-white: var(--aa-ink);
+  --sl-color-gray-1: #dfe3e1;
+  --sl-color-gray-2: var(--aa-ink-2);
+  --sl-color-gray-3: var(--aa-muted);
+  --sl-color-gray-4: var(--aa-control);
+  --sl-color-gray-5: var(--aa-rule);
+  --sl-color-gray-6: var(--aa-paper-2);
+  --sl-color-black: var(--aa-paper);
+  --sl-color-accent-low: var(--aa-accent-soft);
+  --sl-color-accent: var(--aa-accent);
+  --sl-color-accent-high: #b6e5de;
+  --sl-color-bg-nav: var(--aa-paper);
+  --sl-color-bg-sidebar: var(--aa-paper);
+  --sl-color-hairline: var(--aa-rule);
+  --sl-color-hairline-light: var(--aa-rule);
+  --sl-color-hairline-shade: var(--aa-rule);
+
+  --aa-icon-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --aa-icon-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E");
+  --aa-icon-ext: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 16L16 8M9 8h7v7'/%3E%3C/svg%3E");
 }
 
 :root[data-theme='light'] {
-  --sl-color-accent-low: #e6f2f0;
-  --sl-color-accent: #0b5f5a;
-  --sl-color-accent-high: #083f3c;
-  --aa-must: #047857;
-  --aa-must-not: #b91c1c;
-  --aa-bubble: #f1f6f5;
-  --aa-focus: #0b5f5a;
+  --aa-paper: #fafaf7;
+  --aa-paper-2: #f2f2ec;
+  --aa-ink: #151817;
+  --aa-ink-2: #3a403e;
+  --aa-muted: #565d5b;
+  --aa-rule: #d9dbd4;
+  --aa-rule-strong: #a9aea6;
+  --aa-control: #7a7f78;
+  --aa-accent: #05605a;
+  --aa-accent-soft: #dcefeb;
+  --aa-must-not: #9e2a1f;
+
+  --sl-color-white: var(--aa-ink);
+  --sl-color-gray-1: #262b29;
+  --sl-color-gray-2: var(--aa-ink-2);
+  --sl-color-gray-3: var(--aa-muted);
+  --sl-color-gray-4: var(--aa-control);
+  --sl-color-gray-5: var(--aa-rule);
+  --sl-color-gray-6: #eceee8;
+  --sl-color-gray-7: var(--aa-paper-2);
+  --sl-color-black: var(--aa-paper);
+  --sl-color-accent-low: var(--aa-accent-soft);
+  --sl-color-accent: var(--aa-accent);
+  --sl-color-accent-high: #033f3b;
+  --sl-color-bg-nav: var(--aa-paper);
+  --sl-color-bg-sidebar: var(--aa-paper);
 }
+
+/* Metric-matched fallbacks to limit layout shift while web fonts load. */
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Georgia');
+  size-adjust: 96%;
+  ascent-override: 100%;
+  descent-override: 28%;
+}
+@font-face {
+  font-family: 'Public Sans Fallback';
+  src: local('Arial');
+  size-adjust: 103%;
+  ascent-override: 92%;
+  descent-override: 22%;
+}
+
+/* ---------- Base ---------- */
 
 html,
 body {
   overflow-x: clip;
 }
-
+body {
+  background: var(--aa-paper);
+}
 ::selection {
-  background: color-mix(in srgb, var(--sl-color-accent) 30%, transparent);
+  color: inherit;
+  background: color-mix(in srgb, var(--aa-accent) 28%, transparent);
+}
+:root {
+  accent-color: var(--aa-accent);
+  caret-color: var(--aa-accent);
+  scrollbar-color: var(--aa-rule-strong) transparent;
+}
+.sidebar-pane,
+.right-sidebar {
+  scrollbar-width: thin;
 }
 
-/* Headings: serif display face, balanced lines. */
-h1,
-.sl-markdown-content :is(h2, h3),
-.hero h1 {
-  font-family: var(--aa-font-display);
+:where(a, button, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--aa-accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  border-bottom: 1px solid var(--aa-rule);
+}
+.site-title img {
+  height: 2rem;
+}
+
+/* ---------- Sidebar: quiet, current page as a rule, 32px targets ---------- */
+
+.sidebar-content a {
+  padding-block: 0.4rem;
+  min-height: 2rem;
+  transition:
+    color 150ms var(--aa-ease-out),
+    background-color 150ms var(--aa-ease-out);
+}
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+  background: var(--aa-accent-soft);
+  color: var(--aa-ink);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  box-shadow: inset 2px 0 0 var(--aa-accent);
+  border-radius: 0 4px 4px 0;
+}
+.sidebar-content .group-label .large {
+  font-family: var(--sl-font);
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--aa-ink);
+}
+.sidebar-content .sl-badge {
+  font-family: var(--sl-font);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Type ---------- */
+
+h1,
+.sl-markdown-content :is(h2, h3, h4) {
+  font-family: var(--aa-font-display);
+  font-weight: 500;
+  color: var(--aa-ink);
   text-wrap: balance;
 }
-.sl-markdown-content p,
-.sl-markdown-content li {
+h1 {
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+.sl-markdown-content h2 {
+  letter-spacing: -0.01em;
+  margin-top: 3rem;
+}
+.sl-markdown-content h3 {
+  margin-top: 2rem;
+}
+.sl-markdown-content {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--aa-ink-2);
+}
+@media (max-width: 40rem) {
+  .sl-markdown-content {
+    hyphens: auto;
+  }
+}
+/* Pages without a right-hand column get a wider content area (prose keeps 68ch). */
+:root:not([data-has-toc]) {
+  --sl-content-width: 62rem;
+}
+:root[data-has-hero] {
+  --sl-content-width: 72rem;
+}
+.sl-markdown-content :is(p, li) {
   text-wrap: pretty;
 }
-
-/* Body text: comfortable line height and underline offset. */
-.sl-markdown-content {
-  line-height: 1.7;
-}
-.sl-markdown-content a {
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 1px;
-}
-.sl-markdown-content a:hover {
-  text-decoration-thickness: 2px;
-}
-
-/* Keyboard focus: instant, high-contrast ring everywhere. */
-:where(a, button, input, select, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--aa-focus);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
-/* Buttons and link cards: press feedback (short ease-out, transform only). */
-.sl-link-button,
-.sl-link-card {
-  transition: transform 160ms var(--aa-ease-out);
-}
-.sl-link-button:active {
-  transform: scale(0.97);
-}
-@media (hover: hover) and (pointer: fine) {
-  .sl-link-card:hover {
-    transform: translateY(-2px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sl-link-button,
-  .sl-link-card,
-  .sl-markdown-content .sl-anchor-link {
-    transition: none;
-  }
-  .sl-link-button:active,
-  .sl-link-card:hover {
-    transform: none;
-  }
-}
-
-/* Quieter heading anchors (shown on hover or focus only). */
-.sl-markdown-content .sl-anchor-link {
-  opacity: 0;
-  transition: opacity 150ms var(--aa-ease-out);
-}
-.sl-markdown-content .sl-heading-wrapper:is(:hover, :focus-within) .sl-anchor-link {
-  opacity: 1;
-}
-
-/* Prev/next cards: long scenario titles at body size. */
-.pagination-links .link-title {
-  font-size: var(--sl-text-base);
-  line-height: 1.4;
-}
-
-/* Scenario header: badges in the text face, not monospace. */
-.scenario-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-bottom: 1.25rem;
-}
-.scenario-meta .sl-badge {
-  font-family: var(--sl-font);
-  font-size: var(--sl-text-xs);
+.sl-markdown-content strong {
+  color: var(--aa-ink);
   font-weight: 600;
 }
+.sl-markdown-content :is(p, ul, ol, dl) {
+  max-width: 68ch;
+}
+.sl-markdown-content code {
+  font-size: 0.875em;
+}
+.lead {
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  color: var(--aa-ink);
+}
 .muted {
-  color: var(--sl-color-gray-3);
+  color: var(--aa-muted);
   font-size: var(--sl-text-sm);
 }
 
-/* Customer's opening message as a chat bubble. */
-.customer-message {
-  background: var(--aa-bubble);
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.9rem 0.9rem 0.9rem 0.2rem;
-  padding: 0.85rem 1.1rem;
-  max-width: 38rem;
+/* Links: thin muted underline at rest, accent on hover; thickness never changes. */
+.sl-markdown-content a {
+  color: var(--aa-accent);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--aa-accent) 45%, transparent);
+  transition: text-decoration-color 150ms var(--aa-ease-out);
 }
-.customer-message p {
-  margin: 0;
+.sl-markdown-content a:hover {
+  text-decoration-color: var(--aa-accent);
+}
+.sl-markdown-content a[href^='http']:not([href*='silencejt.github.io'])::after {
+  content: '';
+  display: inline-block;
+  width: 0.65em;
+  height: 0.65em;
+  margin-inline-start: 0.2em;
+  background: currentColor;
+  mask: var(--aa-icon-ext) center / contain no-repeat;
 }
 
-/* Must / must-not: full hairline border, light tint, SVG tick and cross. */
-.criteria {
-  --aa-tone: var(--aa-must);
-  border: 1px solid color-mix(in srgb, var(--aa-tone) 45%, transparent);
-  background: color-mix(in srgb, var(--aa-tone) 6%, transparent);
-  border-radius: 0.6rem;
-  padding: 0.8rem 1.1rem;
+/* Citation landing: the target briefly tints, then settles. */
+:target {
+  scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem);
+  animation: aa-target 1200ms var(--aa-ease-out);
+}
+@keyframes aa-target {
+  from {
+    background-color: color-mix(in srgb, var(--aa-accent) 16%, transparent);
+  }
+}
+
+/* ---------- Buttons (homepage) ---------- */
+
+.aa-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 150ms var(--aa-ease-out),
+    transform 120ms var(--aa-ease-out);
+}
+.aa-button-primary {
+  background: var(--aa-accent);
+  color: var(--aa-paper);
+}
+.aa-button-primary:hover {
+  background: color-mix(in srgb, var(--aa-accent) 88%, var(--aa-ink));
+}
+.aa-button-quiet {
+  padding-inline: 0.25rem;
+  color: var(--aa-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-color: var(--aa-rule-strong);
+}
+.aa-button-quiet:hover {
+  text-decoration-color: var(--aa-accent);
+}
+.aa-button:active,
+.sx-table tr:active,
+.index-list a:active {
+  transform: scale(0.98);
+}
+
+/* ---------- Chips: severity and status ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.25rem 0 1.25rem;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--aa-rule-strong);
+  border-radius: 999px;
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--aa-ink-2);
+  white-space: nowrap;
+}
+.chip-sev-high {
+  background: var(--aa-ink);
+  border-color: var(--aa-ink);
+  color: var(--aa-paper);
+}
+.chip-sev-low {
+  border-color: transparent;
+  padding-inline: 0;
+}
+.chip-status-lawyer-reviewed {
+  background: var(--aa-accent);
+  border-color: var(--aa-accent);
+  color: var(--aa-paper);
+}
+.chip-status-draft {
+  border-style: dashed;
+}
+
+/* ---------- Scenario page ---------- */
+
+.headnote {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--aa-rule);
+  font-size: 1.125rem;
+  color: var(--aa-ink);
+}
+.customer-message {
+  margin: 1.25rem 0 0;
+  padding: 1rem 1.25rem;
+  background: var(--aa-paper-2);
+  border: 1px solid var(--aa-rule);
+  border-radius: 12px 12px 12px 4px;
+}
+.customer-message figcaption {
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  color: var(--aa-muted);
+}
+.customer-message p {
+  margin-top: 0.35rem;
+  font-family: var(--aa-font-display);
+  font-size: 1.25rem;
+  line-height: 1.45;
+  color: var(--aa-ink);
+}
+
+.pushback,
+.law {
   margin-top: 1rem;
+}
+.pushback dt,
+.law dt {
+  margin-top: 1rem;
+  font-weight: 600;
+  color: var(--aa-ink);
+}
+.pushback dd,
+.law dd {
+  margin: 0.2rem 0 0;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--aa-rule);
+}
+.pushback dd {
+  font-family: var(--aa-font-display);
+  font-size: 1.125rem;
+  color: var(--aa-ink);
+}
+.law dt {
+  font-family: var(--aa-font-mono);
+  font-weight: 400;
+  font-size: var(--sl-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.criteria-grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  align-items: start;
+}
+.criteria-grid > * {
+  margin: 0 !important;
+}
+@media (min-width: 72rem) {
+  .criteria-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.criteria {
+  --aa-tone: var(--aa-accent);
+  --aa-icon: var(--aa-icon-tick);
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--aa-rule-strong);
+  border-radius: 8px;
 }
 .criteria-must-not {
   --aa-tone: var(--aa-must-not);
+  --aa-icon: var(--aa-icon-cross);
 }
 .criteria > p:first-child {
-  margin-top: 0;
-  font-weight: 600;
-  color: var(--aa-tone);
+  margin: 0;
+  font-size: var(--sl-text-sm);
 }
 .criteria ul {
   list-style: none;
-  padding-inline-start: 0;
+  padding: 0;
+  margin-top: 0.5rem;
 }
 .criteria li {
-  padding-inline-start: 1.7rem;
   position: relative;
+  padding-inline-start: 1.6rem;
+}
+.criteria li + li {
+  margin-top: 0.4rem;
 }
 .criteria li::before {
   content: '';
   position: absolute;
   inset-inline-start: 0;
-  top: 0.38em;
+  top: 0.35em;
   width: 1rem;
   height: 1rem;
   background: var(--aa-tone);
-  -webkit-mask: var(--aa-icon) center / contain no-repeat;
   mask: var(--aa-icon) center / contain no-repeat;
-  --aa-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
-}
-.criteria-must-not li::before {
-  --aa-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E");
 }
 
-/* Tables: compact, readable, tabular numbers. */
-.sl-markdown-content table {
+.note {
+  margin-top: 1.5rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--aa-rule-strong);
+  border-radius: 8px;
+  background: var(--aa-paper-2);
   font-size: var(--sl-text-sm);
+}
+.note p {
+  margin: 0;
+}
+
+/* Starlight asides: full hairline border, no side stripe, no saturated fill. */
+.starlight-aside {
+  border: 1px solid var(--aa-rule-strong);
+  border-radius: 8px;
+  background: var(--aa-paper-2);
+  color: var(--aa-ink-2);
+}
+.starlight-aside__title {
+  color: var(--aa-ink);
+}
+
+/* ---------- Lists used as indexes (homepage, get involved) ---------- */
+
+.index-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 1rem;
+  max-width: none !important;
+  border-top: 1px solid var(--aa-rule);
+}
+.index-list li {
+  margin: 0;
+  border-bottom: 1px solid var(--aa-rule);
+}
+.index-list a {
+  display: grid;
+  gap: 0.15rem 2rem;
+  padding: 1rem 0.5rem;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background-color 150ms var(--aa-ease-out),
+    transform 120ms var(--aa-ease-out);
+}
+.index-list a:hover {
+  background: color-mix(in srgb, var(--aa-accent) 5%, transparent);
+}
+.index-name {
+  font-family: var(--aa-font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--aa-ink);
+}
+.index-intro {
+  color: var(--aa-ink-2);
+}
+.index-count {
+  font-size: var(--sl-text-sm);
+  color: var(--aa-muted);
   font-variant-numeric: tabular-nums;
 }
-.sl-markdown-content table td:first-child {
-  white-space: nowrap;
+@media (min-width: 50rem) {
+  .index-list a {
+    grid-template-columns: 14rem minmax(0, 1fr) 12rem;
+    align-items: baseline;
+  }
+  .index-count {
+    text-align: end;
+  }
 }
 
-/* Off-site links: a small drawn arrow after the text, with a gap. */
-.sl-markdown-content a[href^='http']:not([href*='silencejt.github.io'])::after {
-  content: '';
-  display: inline-block;
-  width: 0.7em;
-  height: 0.7em;
-  margin-inline-start: 0.25em;
-  background: currentColor;
-  -webkit-mask: var(--aa-ext) center / contain no-repeat;
-  mask: var(--aa-ext) center / contain no-repeat;
-  --aa-ext: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 16L16 8M9 8h7v7'/%3E%3C/svg%3E");
-}
-
-/* Home page. */
-.hero {
-  padding-block: 3rem 1.5rem;
-}
-.hero .tagline {
-  max-width: 40rem;
-}
-.home-example {
+/* Category pages: provisions with counts. */
+.provisions {
+  list-style: none;
+  padding: 0;
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0 1.5rem;
+  max-width: none !important;
+}
+.provisions li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--aa-rule);
+  font-size: var(--sl-text-sm);
+}
+.provisions .ref {
+  font-family: var(--aa-font-mono);
+  color: var(--aa-ink);
 }
 
-/* Print: show where links go, for reviewers working on paper. */
+/* Generic markdown tables (method, get involved). */
+.sl-markdown-content table:not(.sx-table) {
+  font-size: var(--sl-text-base);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Splash page: quieter gaps. */
+[data-has-hero] .sl-markdown-content h2 {
+  font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2.125rem);
+}
+
+/* Pagination: titles at body size. */
+.pagination-links .link-title {
+  font-size: var(--sl-text-base);
+  line-height: 1.4;
+}
+
+/* ---------- Motion preferences ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-property: color, background-color, border-color, text-decoration-color !important;
+  }
+  :target {
+    animation: none;
+    background-color: color-mix(in srgb, var(--aa-accent) 10%, transparent);
+  }
+  .aa-button:active,
+  .sx-table tr:active,
+  .index-list a:active {
+    transform: none;
+  }
+}
+
+/* ---------- Print: for reviewers working on paper ---------- */
+
 @media print {
   .sl-markdown-content a[href^='http']::after {
     content: ' (' attr(href) ')';
     background: none;
-    -webkit-mask: none;
     mask: none;
     width: auto;
     height: auto;
     font-size: 0.8em;
     word-break: break-all;
   }
-}
-
-/* Sidebar badges in the text face too. */
-.sidebar-content .sl-badge {
-  font-family: var(--sl-font);
-  font-weight: 600;
+  .facts,
+  .aa-nav {
+    display: none;
+  }
 }

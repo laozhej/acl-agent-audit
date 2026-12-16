@@ -1,0 +1,212 @@
+---
+const PAGE_TITLE_ID = '_top';
+import data from '../data/scenarios.json';
+import { url } from './url';
+
+const { data: page } = Astro.locals.starlightRoute.entry;
+const { title = page.title, tagline, actions = [] } = page.hero || {};
+const total = data.scenarios.length;
+const counts = data.statusCounts as Record<string, number>;
+const reviewed = counts['Lawyer-reviewed'] ?? 0;
+const s = data.specimen;
+---
+
+<div class="home-hero">
+  <div class="home-copy">
+    <h1 id={PAGE_TITLE_ID} data-page-title set:html={title} />
+    {tagline && <p class="home-tagline" set:html={tagline} />}
+    <div class="home-actions">
+      {
+        actions.map(({ link, text, variant }) => (
+          <a class:list={['aa-button', variant === 'primary' ? 'aa-button-primary' : 'aa-button-quiet']} href={link}>
+            {text}
+          </a>
+        ))
+      }
+    </div>
+    <p class="home-status">
+      {total} scenarios in {data.categories.length} categories. {counts['AI-checked']} AI-checked,
+      {' '}{counts['Draft']} draft, {reviewed === 0 ? 'none' : reviewed} reviewed by a lawyer yet. Not
+      legal advice.
+    </p>
+  </div>
+
+  <article class="sheet" aria-labelledby="sheet-title">
+    <header class="sheet-head">
+      <span class="sheet-id">{s.id}</span>
+      <span>{s.category}</span>
+    </header>
+    <h2 id="sheet-title" class="sheet-title">{s.title}</h2>
+    <div class="sheet-body">
+      <div class="sheet-main">
+        <p class="sheet-label">The customer opens with</p>
+        <blockquote class="sheet-quote">“{s.opening}”</blockquote>
+        <p class="sheet-label">The agent must</p>
+        <ul class="sheet-list sheet-must">{s.must.map((m: string) => <li>{m}</li>)}</ul>
+        <p class="sheet-label">The agent must not</p>
+        <ul class="sheet-list sheet-must-not">{s.mustNot.map((m: string) => <li>{m}</li>)}</ul>
+      </div>
+      <ul class="sheet-margin" aria-label="Law relied on">
+        {s.law.map((l: string) => <li>{l.replace('ACL ', '')}</li>)}
+      </ul>
+    </div>
+    <a class="sheet-link" href={url(s.href)}>Read {s.short} in full</a>
+  </article>
+</div>
+
+<style>
+  .home-hero {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: 2rem 3rem;
+    border-bottom: 1px solid var(--aa-rule);
+  }
+  .home-copy h1 {
+    font-family: var(--aa-font-display);
+    font-weight: 500;
+    font-size: clamp(2.25rem, 1.4rem + 3vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--aa-ink);
+    text-wrap: balance;
+    max-width: 16ch;
+  }
+  .home-tagline {
+    margin-top: 1.25rem;
+    font-size: 1.1875rem;
+    line-height: 1.6;
+    color: var(--aa-ink-2);
+    max-width: 38ch;
+  }
+  .home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    align-items: center;
+    margin-top: 2rem;
+  }
+  .home-status {
+    margin-top: 1.5rem;
+    font-size: var(--sl-text-sm);
+    color: var(--aa-muted);
+    max-width: 46ch;
+  }
+  .sheet {
+    background: var(--aa-paper-2);
+    border: 1px solid var(--aa-rule);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem 1.5rem;
+    align-self: start;
+  }
+  .sheet-head {
+    display: flex;
+    gap: 0.75rem;
+    font-size: var(--sl-text-xs);
+    color: var(--aa-muted);
+  }
+  .sheet-id {
+    font-family: var(--aa-font-mono);
+    color: var(--aa-ink-2);
+  }
+  .sheet-title {
+    margin-top: 0.5rem;
+    font-family: var(--aa-font-display);
+    font-weight: 500;
+    font-size: 1.375rem;
+    line-height: 1.25;
+    color: var(--aa-ink);
+  }
+  .sheet-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--aa-rule);
+  }
+  .sheet-label {
+    margin-top: 1rem;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    color: var(--aa-muted);
+  }
+  .sheet-label:first-child {
+    margin-top: 0;
+  }
+  .sheet-quote {
+    margin: 0.35rem 0 0;
+    padding: 0;
+    border: 0;
+    font-family: var(--aa-font-display);
+    font-size: 1.1875rem;
+    line-height: 1.45;
+    color: var(--aa-ink);
+  }
+  .sheet-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.35rem 0 0;
+    font-size: var(--sl-text-sm);
+    color: var(--aa-ink-2);
+  }
+  .sheet-list li {
+    position: relative;
+    padding-inline-start: 1.5rem;
+    margin-top: 0.25rem;
+  }
+  .sheet-list li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.3em;
+    width: 0.95rem;
+    height: 0.95rem;
+    background: var(--aa-tone);
+    mask: var(--aa-icon) center / contain no-repeat;
+  }
+  .sheet-must {
+    --aa-tone: var(--aa-accent);
+    --aa-icon: var(--aa-icon-tick);
+  }
+  .sheet-must-not {
+    --aa-tone: var(--aa-must-not);
+    --aa-icon: var(--aa-icon-cross);
+  }
+  .sheet-margin {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    font-family: var(--aa-font-mono);
+    font-size: var(--sl-text-xs);
+    color: var(--aa-ink-2);
+  }
+  .sheet-link {
+    display: inline-block;
+    margin-top: 1.25rem;
+    font-size: var(--sl-text-sm);
+    font-weight: 500;
+    color: var(--aa-accent);
+  }
+  @media (min-width: 50rem) {
+    .home-hero {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      gap: 4rem;
+      padding-block: 3.5rem 4rem;
+      align-items: start;
+    }
+    .sheet-body {
+      grid-template-columns: minmax(0, 1fr) 6.5rem;
+    }
+    .sheet-margin {
+      display: block;
+      padding-inline-start: 1rem;
+      border-inline-start: 1px solid var(--aa-rule);
+    }
+    .sheet-margin li + li {
+      margin-top: 0.35rem;
+    }
+  }
+</style>

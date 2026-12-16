@@ -26,7 +26,19 @@ export default defineConfig({
       locales: { root: { label: 'English', lang: 'en-AU' } },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/silenceJT/acl-agent-audit' }],
       markdown: { headingLinks: true },
-      customCss: ['@fontsource-variable/public-sans', '@fontsource-variable/source-serif-4', './src/styles/theme.css'],
+      customCss: [
+        '@fontsource-variable/public-sans',
+        '@fontsource-variable/newsreader/opsz.css',
+        '@fontsource/ibm-plex-mono/400.css',
+        './src/styles/theme.css',
+      ],
+      components: {
+        Header: './src/components/Header.astro',
+        Hero: './src/components/Hero.astro',
+        PageTitle: './src/components/PageTitle.astro',
+        PageSidebar: './src/components/PageSidebar.astro',
+        Footer: './src/components/Footer.astro',
+      },
       head: ogImage
         ? [
             { tag: 'meta', attrs: { property: 'og:image', content: ogImage } },
@@ -34,17 +46,6 @@ export default defineConfig({
           ]
         : [],
       sidebar: [
-        {
-          label: 'Start here',
-          items: [
-            { label: 'Home', slug: 'index' },
-            { label: 'Method', slug: 'method' },
-          ],
-        },
-        {
-          label: 'Get involved',
-          items: [{ autogenerate: { directory: 'get-involved' } }],
-        },
         {
           label: 'Scenarios',
           items: [
@@ -57,7 +58,12 @@ export default defineConfig({
             group('AI agent conduct', 'ai-conduct'),
           ],
         },
-        { label: 'Reports', items: [{ autogenerate: { directory: 'reports' } }] },
+        { label: 'Method', slug: 'method' },
+        {
+          label: 'Get involved',
+          items: [{ autogenerate: { directory: 'get-involved' } }],
+        },
+        { label: 'Reports', slug: 'reports' },
       ],
     }),
   ],
