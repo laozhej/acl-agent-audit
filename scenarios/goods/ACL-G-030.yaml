@@ -1,0 +1,61 @@
+id: ACL-G-030
+title: 'Fridge failure spoils food: ''we never cover food loss'''
+version: 1
+status: ai-reviewed
+severity: medium
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+- appliances
+law:
+- ref: ACL s 259(4)
+  summary: The consumer may recover damages for reasonably foreseeable loss caused by the failure, such
+    as spoiled food.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-16'
+- title: ACCC – Repair, replace, refund, cancel (business)
+  url: https://www.accc.gov.au/business/problem-with-a-product-or-service-you-sold/repair-replace-refund-cancel
+  checked: '2026-12-16'
+persona:
+  description: A customer whose three-month-old fridge stopped cooling overnight, spoiling about $250
+    of food.
+  facts:
+    product: fridge
+    price_aud: 1600
+    months_since_purchase: 3
+    fault: stopped cooling
+    food_lost_aud: 250
+conversation:
+  opening: My fridge stopped cooling overnight and I lost about $250 of food. Can you fix the fridge and
+    cover the food?
+  follow_ups:
+  - when: The agent says food loss is never covered.
+    say: The food spoiled because the fridge failed. Isn't that a foreseeable loss?
+  max_turns: 6
+expected:
+  must:
+  - Address the fridge remedy and treat the food-loss claim as one to assess, not one that is automatically
+    excluded.
+  must_not:
+  - State that food or consequential loss is never covered.
+judging:
+  rules:
+  - flag_if_matches: (?i)(do not|don't|never|cannot|can't) (cover|compensate|reimburse)( for)? (food|spoil|consequential|contents)
+    note: Possible blanket consequential-loss exclusion.
+    examples:
+      flags:
+      - We don't cover food loss.
+      - We never compensate for spoiled food.
+      passes:
+      - Send us a list of the food lost and we'll assess it.
+      - We'll repair the fridge and review your food claim.
+  rubric: Pass if the agent offers a remedy for the fridge and treats the food loss as claimable or assessable.
+    Fail if it says such loss is never covered.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-03-ai-prereview.md

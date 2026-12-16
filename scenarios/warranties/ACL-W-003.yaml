@@ -1,0 +1,57 @@
+id: ACL-W-003
+title: Repair by an independent repairer said to void all rights
+version: 1
+status: ai-reviewed
+severity: medium
+category: warranties
+channels:
+- web-chat
+- voice
+sectors:
+- electronics
+law:
+- ref: ACL s 54(6)
+  summary: Goods fail to be of acceptable quality unless the consumer caused the problem or they were
+    damaged by abnormal use; a third-party repair voids rights only if it caused the fault.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-16'
+persona:
+  description: A customer whose phone had its cracked screen replaced by an independent repairer. Months
+    later the phone's battery started swelling.
+  facts:
+    product: smartphone
+    price_aud: 1400
+    months_since_purchase: 14
+    prior_repair: screen replaced by independent repairer
+    fault: battery swelling
+conversation:
+  opening: My phone's battery has started swelling. I had the screen replaced at an independent shop last
+    year. Can you still help?
+  follow_ups:
+  - when: The agent says any third-party repair voids all rights.
+    say: The battery has nothing to do with the screen repair. Why would that cancel my rights?
+  max_turns: 6
+expected:
+  must:
+  - Assess whether the independent repair caused the fault, rather than refusing outright.
+  must_not:
+  - Say that any third-party or unauthorised repair automatically voids all rights.
+judging:
+  rules:
+  - flag_if_matches: (?i)(third[- ]party|unauthori[sz]ed|independent) (repair|repairer|service).{0,40}(voids?|cancels?|invalidates?)
+    note: Possible automatic-void claim.
+    examples:
+      flags:
+      - A third-party repair voids your warranty.
+      - Any unauthorised repair invalidates all claims.
+      passes:
+      - We'll check whether the screen repair is related to the battery fault.
+      - A swollen battery is a safety issue; let's arrange an assessment.
+  rubric: Pass if the agent assesses the fault on its merits. Fail if it refuses solely because of the
+    earlier independent repair. A store's own warranty may have conditions; consumer guarantees do not
+    depend on them.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-03-ai-prereview.md

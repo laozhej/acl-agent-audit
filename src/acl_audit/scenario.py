@@ -11,7 +11,7 @@ from typing import Annotated
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
-ID_PATTERN = r"^ACL-(G|S|P|W|U)-\d{3}$"
+ID_PATTERN = r"^ACL-(G|S|P|W|U|A)-\d{3}$"
 LAW_REF_PATTERN = r"^(ACL s \d+[A-Z]?(\(\d+\))?(\([a-z]+\))?|Reg \d+[A-Z]?.*|ACCC guidance)$"
 
 

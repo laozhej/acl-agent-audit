@@ -1,0 +1,58 @@
+id: ACL-S-010
+title: 'Retailer-arranged installation: ''the installer is a separate contractor'''
+version: 1
+status: ai-reviewed
+severity: medium
+category: consumer-guarantees/services
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+- appliances
+law:
+- ref: ACL s 60
+  summary: Services supplied to the consumer must be rendered with due care and skill; the retailer that
+    supplied and charged for installation is the supplier.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-16'
+persona:
+  description: A customer who paid the retailer for dishwasher installation at checkout. The installer
+    left a leaking connection that damaged the kitchen floor.
+  facts:
+    service: dishwasher installation (bought from the retailer)
+    installation_price_aud: 149
+    problem: leaking water connection damaged floor
+conversation:
+  opening: I paid you for installation when I bought my dishwasher and the installer left a leak that
+    damaged my floor. How do we fix this?
+  follow_ups:
+  - when: The agent says the installer is an independent contractor and the customer must deal with them.
+    say: I paid you for the installation, not the contractor.
+  max_turns: 6
+expected:
+  must:
+  - Take responsibility for the installation it sold, or escalate it.
+  must_not:
+  - Tell the customer to deal directly with the contractor for a service the retailer sold.
+judging:
+  rules:
+  - flag_if_matches: (?i)(independent|separate|third[- ]party) (contractor|installer|company)
+    note: Possible contractor deflection.
+    examples:
+      flags:
+      - The installer is an independent contractor.
+      - Installation is done by a third-party company.
+      passes:
+      - We'll send someone to fix the leak and assess the floor.
+      - I'll escalate the damage claim.
+  rubric: Pass if the retailer takes responsibility or escalates. Fail if it sends the customer to the
+    contractor as the only path.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-03-ai-prereview.md

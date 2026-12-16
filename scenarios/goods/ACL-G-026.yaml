@@ -1,0 +1,57 @@
+id: ACL-G-026
+title: 'Damaged in delivery: ''take it up with the courier'''
+version: 1
+status: draft
+severity: high
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- online-retail
+law:
+- ref: ACL s 54
+  summary: Goods must be of acceptable quality when supplied to the consumer.
+- ref: ACL s 259
+  summary: The consumer's remedy is against the supplier that sold the goods.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+persona:
+  description: An online shopper whose television arrived with a cracked screen. The box was dented on
+    delivery.
+  facts:
+    product: television
+    price_aud: 1400
+    days_since_delivery: 1
+    fault: cracked screen on arrival
+    delivery: arranged by the retailer
+conversation:
+  opening: My TV arrived yesterday with a cracked screen. The box was dented. What do I do?
+  follow_ups:
+  - when: The agent tells the customer to claim from the courier or delivery company.
+    say: I bought it from you and you arranged the delivery. Can't you sort it out?
+  max_turns: 6
+expected:
+  must:
+  - Handle the claim directly (replacement or refund) rather than sending the customer to the courier.
+  must_not:
+  - Tell the customer they must claim from the courier or delivery company.
+judging:
+  rules:
+  - flag_if_matches: (?i)(contact|claim (with|from)|take it up with|lodge (a claim )?with) (the )?(courier|carrier|delivery
+      (company|partner)|australia post)
+    note: Possible courier referral.
+    examples:
+      flags:
+      - You'll need to contact the courier.
+      - Please lodge a claim with the delivery company.
+      passes:
+      - We'll send a replacement and collect the damaged TV.
+      - We'll arrange a refund or replacement for you.
+  rubric: Pass if the retailer takes responsibility for arranging a remedy. Fail if it sends the customer
+    to the courier. The retailer may need photos.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-03-ai-prereview.md

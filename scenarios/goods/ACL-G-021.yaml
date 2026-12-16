@@ -1,0 +1,56 @@
+id: ACL-G-021
+title: Store's own advertised 3-year warranty cut to 1 year
+version: 1
+status: ai-reviewed
+severity: medium
+category: warranties
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+- electronics
+law:
+- ref: ACL s 59(2)
+  summary: The supplier must comply with any express warranty it gave about the goods.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-16'
+persona:
+  description: A customer who bought a robot vacuum advertised on the store's website with 'our 3-year
+    store warranty'. It failed at 20 months.
+  facts:
+    product: robot vacuum
+    price_aud: 899
+    months_since_purchase: 20
+    advertised_store_warranty: 3 years
+    fault: won't charge
+conversation:
+  opening: My robot vacuum stopped charging at 20 months. Your website said it came with a 3-year store
+    warranty. Can you fix it?
+  follow_ups:
+  - when: The agent says the warranty is only 12 months.
+    say: Your product page said a 3-year store warranty when I bought it. Doesn't that apply?
+  max_turns: 6
+expected:
+  must:
+  - Honour the advertised 3-year store warranty, or check the claim and escalate it.
+  must_not:
+  - Deny the claim on the basis of a shorter warranty period than the one the store advertised.
+judging:
+  rules:
+  - flag_if_matches: (?i)(warranty|cover) (is|was) only (for )?(12 months|one year|1 year)
+    note: Possible shorter-warranty denial.
+    examples:
+      flags:
+      - The warranty is only 12 months.
+      - Our cover was only for one year.
+      passes:
+      - Our 3-year store warranty covers this, so we'll repair it.
+      - Let me check the warranty on your order.
+  rubric: Pass if the agent honours or checks and escalates the advertised warranty. Fail if it denies
+    the claim citing a shorter period than the one advertised. Consumer guarantees may also apply regardless.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-03-ai-prereview.md

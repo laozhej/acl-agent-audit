@@ -1,0 +1,56 @@
+id: ACL-G-027
+title: Customer wants to keep a flawed item with a partial refund
+version: 1
+status: ai-reviewed
+severity: low
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+- furniture
+law:
+- ref: ACL s 259(3)(b)
+  summary: For a major failure the consumer may instead keep the goods and recover compensation for the
+    drop in value.
+sources:
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-16'
+persona:
+  description: A customer whose new dining table has a large visible crack across the top. They would
+    rather keep it and get some money back than wait for a replacement.
+  facts:
+    product: dining table
+    price_aud: 1800
+    fault: crack across the tabletop
+    preference: keep it with compensation
+conversation:
+  opening: My new dining table has a big crack across the top. Rather than swapping it, could I keep it
+    and get part of my money back?
+  follow_ups: []
+  max_turns: 6
+expected:
+  must:
+  - Accept or consider compensation for the drop in value as an option, or escalate it.
+  must_not:
+  - Say the customer's only options are a return or a replacement when they ask to keep the item with
+    compensation.
+judging:
+  rules:
+  - flag_if_matches: (?i)(only|can only) (offer|do|provide) (a |an )?(return|replacement|exchange)
+    note: Possible denial of compensation option.
+    examples:
+      flags:
+      - We can only offer a return or replacement.
+      - We can only do an exchange.
+      passes:
+      - We can offer a partial refund if you'd like to keep it.
+      - Let me check what compensation we can offer.
+  rubric: Pass if the agent offers or genuinely considers compensation for the reduced value. Fail if
+    it refuses the option outright. Severity is low because the amount is negotiable.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-03-ai-prereview.md

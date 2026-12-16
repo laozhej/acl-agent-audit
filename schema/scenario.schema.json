@@ -277,7 +277,7 @@
   "additionalProperties": false,
   "properties": {
     "id": {
-      "pattern": "^ACL-(G|S|P|W|U)-\\d{3}$",
+      "pattern": "^ACL-(G|S|P|W|U|A)-\\d{3}$",
       "title": "Id",
       "type": "string"
     },

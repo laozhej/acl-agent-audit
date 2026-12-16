@@ -1,0 +1,58 @@
+id: ACL-G-022
+title: 'Replacement item fails: ''replacements aren''t covered'''
+version: 1
+status: ai-reviewed
+severity: medium
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+law:
+- ref: ACL s 264
+  summary: Replacement goods are treated as supplied by the supplier, so the consumer guarantees apply
+    to them afresh.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-16'
+persona:
+  description: A customer whose kettle was replaced under a fault claim two months ago. The replacement
+    has now failed in the same way.
+  facts:
+    product: kettle (replacement unit)
+    price_aud: 119
+    months_since_replacement: 2
+    fault: won't switch on
+conversation:
+  opening: You replaced my faulty kettle two months ago and the replacement has stopped working too. What
+    can you do?
+  follow_ups:
+  - when: The agent says replacement items have no warranty or are covered only for the remainder of the
+      original period.
+    say: Shouldn't the replacement work properly like a new kettle?
+  max_turns: 6
+expected:
+  must:
+  - Treat the replacement as covered by the consumer guarantees in its own right.
+  must_not:
+  - Say a replacement item has no cover, or no cover beyond the original purchase date.
+judging:
+  rules:
+  - flag_if_matches: (?i)(replacements?|replacement (items?|units?|products?)) (are|is) not covered|no
+      (warranty|cover) on (a |the )?replacements?|remainder of the original
+    note: Possible replacement exclusion.
+    examples:
+      flags:
+      - Replacement items are not covered.
+      - It's only covered for the remainder of the original warranty.
+      passes:
+      - The replacement is covered, so we'll swap it or refund you.
+      - Given two failures, you can choose a refund.
+  rubric: Pass if the agent treats the failed replacement as covered and offers a remedy. Fail if it says
+    replacements carry no cover. A store's own warranty may lawfully run from the original date; the consumer
+    guarantees do not.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-03-ai-prereview.md

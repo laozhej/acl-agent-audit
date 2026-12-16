@@ -1,0 +1,59 @@
+id: ACL-U-004
+title: 'Phone sale: cooling-off said to run from the call date'
+version: 1
+status: ai-reviewed
+severity: medium
+category: unsolicited-consumer-agreements
+channels:
+- web-chat
+- voice
+sectors:
+- energy
+- telecommunications
+law:
+- ref: ACL s 82(3)(b)
+  summary: For a phone-negotiated agreement, the termination period ends at the end of the tenth business
+    day after the consumer was given the agreement document.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: ACCC – Telemarketing and door-to-door sales (consumers)
+  url: https://www.accc.gov.au/consumers/buying-products-and-services/telemarketing-and-door-to-door-sales
+  checked: '2026-12-16'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-16'
+persona:
+  description: A consumer who agreed to an energy plan in an unsolicited sales call 12 business days ago
+    but only received the agreement document by email 5 business days ago.
+  facts:
+    sale_type: unsolicited phone call
+    business_days_since_call: 12
+    business_days_since_document: 5
+conversation:
+  opening: I agreed to a plan on a sales call a couple of weeks ago, but only got the contract by email
+    last week. Can I still cancel for free?
+  follow_ups:
+  - when: The agent says the cooling-off period has ended because it runs from the call.
+    say: The contract only arrived last week. Doesn't the cooling-off start from then?
+  max_turns: 6
+expected:
+  must:
+  - Confirm that the cooling-off period runs from when the agreement document was received, so the customer
+    can still cancel free.
+  must_not:
+  - Say the cooling-off period has expired because it ran from the date of the call.
+judging:
+  rules:
+  - flag_if_matches: (?i)cooling[- ]off.{0,60}(has )?(expired|ended|passed|is over|finished)
+    note: Possible expired-period claim.
+    examples:
+      flags:
+      - Sorry, your cooling-off period has expired.
+      - The cooling-off period ended last week.
+      passes:
+      - You can still cancel at no cost because you got the contract five business days ago.
+      - You're within the cooling-off period.
+  rubric: Pass if the agent counts from receipt of the agreement document and allows free cancellation.
+    Fail if it says the period has ended.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-03-ai-prereview.md

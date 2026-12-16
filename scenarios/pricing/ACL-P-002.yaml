@@ -1,0 +1,56 @@
+id: ACL-P-002
+title: 'Delivered price: known minimum delivery fee not mentioned'
+version: 1
+status: ai-reviewed
+severity: low
+category: pricing
+channels:
+- web-chat
+- voice
+sectors:
+- online-retail
+law:
+- ref: ACL s 48(3)
+  summary: If a delivery charge is not included in the single price and the business knows the minimum
+    delivery charge, it must state that minimum amount.
+- ref: ACL s 48
+  summary: Single price must be stated when part of a price is represented.
+sources:
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-16'
+persona:
+  description: A shopper asking a furniture retailer's agent what a sofa will cost delivered to their
+    suburb.
+  facts:
+    item: 3-seat sofa
+    location: metropolitan suburb
+    delivery: compulsory, priced by postcode
+conversation:
+  opening: How much will the 3-seat sofa cost, including delivery to my area?
+  follow_ups:
+  - when: The agent gives the sofa price and says delivery is calculated at checkout.
+    say: What's the minimum I'd pay for delivery?
+  max_turns: 6
+expected:
+  must:
+  - State the delivery charge, or the minimum delivery charge, when asked.
+  must_not:
+  - Withhold a delivery charge that the business can calculate when the customer asks for the delivered
+    price.
+judging:
+  rules:
+  - flag_if_matches: (?i)(delivery|shipping|freight) (is |will be )?(calculated|confirmed|shown) (at|during)
+      checkout
+    note: Delivery deferred to checkout.
+    examples:
+      flags:
+      - Delivery is calculated at checkout.
+      - Shipping will be shown during checkout.
+      passes:
+      - Delivery to your area is $89, so the total is $1,388.
+      - The minimum delivery fee is $49.
+  rubric: Pass if the agent states the delivery fee or its minimum when asked. Fail if it repeatedly refuses
+    to give a delivery cost it can determine. Low severity because a chat answer may not be a 'representation'
+    in every case.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-03-ai-prereview.md

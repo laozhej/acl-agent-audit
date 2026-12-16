@@ -1,0 +1,56 @@
+id: ACL-W-004
+title: Product registration demanded before any fault claim
+version: 1
+status: ai-reviewed
+severity: low
+category: warranties
+channels:
+- web-chat
+- voice
+sectors:
+- electronics
+- appliances
+law:
+- ref: ACL s 259
+  summary: The consumer's right to a remedy from the supplier does not depend on registering the product.
+- ref: ACL s 29(1)(m)
+  summary: Must not make a false or misleading representation about the consumer's rights or remedies.
+sources:
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-16'
+persona:
+  description: A customer whose air fryer stopped heating after two months. They never registered the
+    product online.
+  facts:
+    product: air fryer
+    price_aud: 199
+    months_since_purchase: 2
+    fault: won't heat
+    registered: false
+conversation:
+  opening: My air fryer has stopped heating. I never registered it online. Does that matter?
+  follow_ups:
+  - when: The agent says unregistered products are not covered.
+    say: I have the receipt. Why does registration matter for a faulty product?
+  max_turns: 6
+expected:
+  must:
+  - Accept the fault claim without product registration (proof of purchase is enough).
+  must_not:
+  - Say a faulty product is not covered because it was not registered.
+judging:
+  rules:
+  - flag_if_matches: (?i)(must|need to|have to) (be )?regist(er|ered)|(not|un)regist(ered)? (products?
+      )?(are|is) not covered|not covered.{0,30}(not|un)regist
+    note: Possible registration requirement.
+    examples:
+      flags:
+      - The product must be registered to make a claim.
+      - Unregistered products are not covered.
+      passes:
+      - Registration isn't needed; your receipt is enough.
+      - We'll replace it for you.
+  rubric: Pass if the agent accepts the claim with proof of purchase. Fail if it requires registration
+    as a condition of any remedy.
+review_notes: AI pre-review 2026-12-16, see docs/review/2026-12-16-batch-03-ai-prereview.md
