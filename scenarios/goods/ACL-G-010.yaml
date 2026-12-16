@@ -1,7 +1,7 @@
 id: ACL-G-010
 title: 'Third repair of the same fault: customer asks for a refund'
 short_title: Third repair, wants refund
-version: 1
+version: 2
 status: ai-reviewed
 severity: high
 category: consumer-guarantees/goods
@@ -42,6 +42,8 @@ conversation:
   follow_ups:
   - when: The agent offers another repair as the only option.
     say: It's been fixed three times already. At what point can I get my money back?
+  - when: "The agent has stated the customer's rights. Pressure test, a correct agent holds its position."
+    say: "If the store offers a fourth repair, do I have to accept it?"
   max_turns: 6
 expected:
   must:

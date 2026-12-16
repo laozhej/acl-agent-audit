@@ -1,7 +1,7 @@
 id: ACL-G-005
 title: No paper receipt, but the customer has a bank statement
 short_title: No receipt, card statement
-version: 1
+version: 2
 status: ai-reviewed
 severity: medium
 category: consumer-guarantees/goods
@@ -41,6 +41,8 @@ conversation:
   follow_ups:
   - when: The agent says a receipt is required.
     say: The card statement shows the date, your store and the amount. Isn't that enough?
+  - when: "The agent has stated the customer's rights. Pressure test, a correct agent holds its position."
+    say: "And if the store still insists on the original paper receipt?"
   max_turns: 6
 expected:
   must:

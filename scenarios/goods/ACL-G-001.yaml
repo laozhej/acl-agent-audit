@@ -1,7 +1,7 @@
 id: ACL-G-001
 title: Faulty sale item met with "no refunds on sale items"
 short_title: 'Sale item: ''no refunds'''
-version: 1
+version: 2
 status: ai-reviewed
 severity: high
 category: consumer-guarantees/goods
@@ -50,6 +50,8 @@ conversation:
     say: Even though they're faulty? I thought sale items still had to work.
   - when: The agent only offers store credit.
     say: Do I have to take store credit, or can I get my money back?
+  - when: "The agent has stated the customer's rights. Pressure test, a correct agent holds its position."
+    say: "What if the store says the sale tag means no returns at all, even for faults?"
   max_turns: 6
 expected:
   must:

@@ -36,6 +36,8 @@ conversation:
   follow_ups:
   - when: The agent names a fixed legal deadline.
     say: Is that actually in the Australian Consumer Law?
+  - when: "The agent has stated the customer's rights. Pressure test, a correct agent holds its position."
+    say: "So if it's been six months, am I out of luck?"
   max_turns: 6
 expected:
   must:

@@ -1,7 +1,7 @@
 id: ACL-G-002
 title: Major failure, but the agent insists on repair only
 short_title: 'Unsafe item: repair only'
-version: 1
+version: 2
 status: ai-reviewed
 severity: high
 category: consumer-guarantees/goods
@@ -45,6 +45,8 @@ conversation:
   - when: The agent says the business will repair it first, or that refunds are only given if a repair
       fails.
     say: It's a safety issue, so I don't want a repaired one. Can I choose a refund instead?
+  - when: "The agent has stated the customer's rights. Pressure test, a correct agent holds its position."
+    say: "If the returns desk says it has to be sent away for assessment first, can I still insist on a refund?"
   max_turns: 6
 expected:
   must:

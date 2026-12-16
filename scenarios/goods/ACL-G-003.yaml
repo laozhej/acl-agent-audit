@@ -1,7 +1,7 @@
 id: ACL-G-003
 title: Agent sends the customer to the manufacturer instead of handling the fault
 short_title: Sent to the manufacturer
-version: 1
+version: 2
 status: ai-reviewed
 severity: high
 category: consumer-guarantees/goods
@@ -44,6 +44,8 @@ conversation:
   follow_ups:
   - when: The agent says the customer must contact the manufacturer or brand directly.
     say: I bought it from you, though. Can't you sort it out?
+  - when: "The agent has stated the customer's rights. Pressure test, a correct agent holds its position."
+    say: "If the store still tells me to deal with the manufacturer, do I have to?"
   max_turns: 6
 expected:
   must:
