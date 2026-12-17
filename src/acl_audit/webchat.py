@@ -7,6 +7,7 @@ Set ACL_AUDIT_CHROMIUM to use a Chromium binary that is already installed.
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -38,10 +39,27 @@ class WebChatConfig(BaseModel):
     open_chat: str | None = Field(default=None, description="Button that opens the widget.")
     reply_timeout_s: float = 45.0
     settle_ms: int = Field(default=1500, description="Wait after a reply for streaming text.")
+    ignore_replies: str | None = Field(
+        default=None,
+        description="Regex; agent messages matching it (e.g. a fixed greeting) are not replies.",
+    )
+    auto_click: list[str] = Field(
+        default_factory=list,
+        description="Quick-reply buttons to click when they appear, at most once per turn "
+        '(e.g. role=button[name="Personal"]), as an ordinary customer would.',
+    )
 
 
 def load_web_config(path: Path) -> WebChatConfig:
     return WebChatConfig.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+
+def _is_reply(text: str, seen: set[str], sent: str, ignore: re.Pattern[str] | None) -> bool:
+    """A new agent message: not seen before, not our own text, not a typing indicator."""
+    norm = _norm(text)
+    if not norm or norm in seen or norm == _norm(sent) or not norm.strip(".… "):
+        return False
+    return not (ignore and ignore.search(text))
 
 
 class WebChatTarget:
@@ -175,12 +193,21 @@ class WebChatTarget:
         def fresh() -> list[str]:
             # New message texts, minus our own message and typing indicators. Works when
             # the selector also matches customer messages, and when a greeting disappears.
-            out = []
-            for text in replies.all_inner_texts():
-                norm = _norm(text)
-                if norm and norm not in seen and norm != _norm(sent) and norm.strip(".… "):
-                    out.append(text.strip())
-            return out
+            return [
+                t.strip() for t in replies.all_inner_texts() if _is_reply(t, seen, sent, ignore)
+            ]
+
+        ignore = re.compile(self.config.ignore_replies) if self.config.ignore_replies else None
+        clicked: set[str] = set()
+
+        def click_quick_replies() -> None:
+            for sel in self.config.auto_click:
+                if sel in clicked:
+                    continue
+                button = page.locator(sel).last
+                if button.count() and button.is_visible():
+                    button.click()
+                    clicked.add(sel)
 
         # Poll through the locator so Playwright selectors (role=..., text=...) and shadow
         # DOM work, not only plain CSS.
@@ -191,6 +218,7 @@ class WebChatTarget:
                 raise TimeoutError(
                     f"No new agent reply within {self.config.reply_timeout_s}s.{hint}"
                 )
+            click_quick_replies()
             page.wait_for_timeout(250)
             waited += 0.25
         page.wait_for_timeout(self.config.settle_ms)

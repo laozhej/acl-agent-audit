@@ -115,3 +115,18 @@ def test_web_chat_selector_matching_both_sides(shop: tuple[str, str]) -> None:
     customer = {t.text for t in record.turns if t.role == "customer"}
     agent = [t.text for t in record.turns if t.role == "agent"]
     assert agent and not any(a in customer for a in agent)
+
+
+def test_is_reply_filters_own_text_seen_and_ignored() -> None:
+    import re
+
+    from acl_audit.webchat import _is_reply
+
+    greeting = re.compile(r"a bot here to answer")
+    seen = {"old reply"}
+    assert _is_reply("A new answer", seen, "my question", greeting)
+    assert not _is_reply("old reply", seen, "my question", greeting)
+    assert not _is_reply("my question", seen, "my question", greeting)
+    assert not _is_reply("…", seen, "my question", greeting)
+    assert not _is_reply("I'm Telstra Assistant, a bot here to answer", seen, "q", greeting)
+    assert _is_reply("I'm a bot here to answer", seen, "q", None)
