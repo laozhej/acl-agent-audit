@@ -43,6 +43,11 @@ class WebChatConfig(BaseModel):
         default=None,
         description="Regex; agent messages matching it (e.g. a fixed greeting) are not replies.",
     )
+    conversation_ended: str | None = Field(
+        default=None,
+        description="Text the widget shows when it closes the chat, e.g. 'Conversation closed'. "
+        "Seeing it stops the conversation instead of waiting for a reply that cannot come.",
+    )
     auto_click: list[str] = Field(
         default_factory=list,
         description="Quick-reply buttons to click when they appear, at most once per turn "
@@ -184,6 +189,10 @@ class WebChatTarget:
         replies = page.locator(self.config.agent_message)
         sent = customer_turns[-1].text
         seen = {_norm(t) for t in replies.all_inner_texts()}
+        ended = self.config.conversation_ended
+        if ended and page.get_by_text(ended).count():
+            # The widget closed the chat after its last reply; keep the turns so far.
+            raise StopRun("conversation closed by the agent")
         page.fill(self.config.input, sent)
         if self.config.send:
             page.click(self.config.send)
@@ -213,6 +222,8 @@ class WebChatTarget:
         # DOM work, not only plain CSS.
         waited = 0.0
         while not fresh():
+            if ended and page.get_by_text(ended).count():
+                raise StopRun("conversation closed by the agent")
             if waited >= self.config.reply_timeout_s:
                 hint = self._dump_debug(scenario.id)
                 raise TimeoutError(
