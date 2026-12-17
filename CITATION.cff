@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use these scenarios or this method, please cite the repository."
+title: "ACL Agent Audit: an open test suite for customer-facing AI agents under the Australian Consumer Law"
+type: software
+authors:
+  - name: "ACL Agent Audit contributors"
+repository-code: "https://github.com/silenceJT/acl-agent-audit"
+url: "https://silencejt.github.io/acl-agent-audit/"
+license: MIT
+version: 0.0.1
+date-released: "2026-12-16"
+keywords:
+  - Australian Consumer Law
+  - AI evaluation
+  - LLM agents
+  - consumer protection
+  - test suite
