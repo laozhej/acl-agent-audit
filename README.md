@@ -8,7 +8,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/silenceJT/acl-agent-audit/badge)](https://scorecard.dev/viewer/?uri=github.com/silenceJT/acl-agent-audit)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)
-![Scenarios](https://img.shields.io/badge/scenarios-50-teal.svg)
+![Scenarios](https://img.shields.io/badge/scenarios-64-teal.svg)
 ![Law](https://img.shields.io/badge/law-CCA%202010%20Sch%202%2C%20Comp.%20No.%20166-555.svg)
 
 [Website](https://silencejt.github.io/acl-agent-audit/) ·
@@ -128,17 +128,18 @@ expected:
 
 ## Scenario coverage
 
-50 scenarios citing 29 sections of Schedule 2 to the *Competition and Consumer Act 2010* (Cth),
+64 scenarios citing 39 sections of Schedule 2 to the *Competition and Consumer Act 2010* (Cth),
 checked against Compilation No. 166 (27 August 2026).
 
 | Category | Scenarios | High severity | What it covers |
 | --- | ---: | ---: | --- |
-| Goods | 27 | 8 | Acceptable quality, major vs minor failure, refunds, repairs, proof of purchase |
-| Services | 8 | 4 | Due care and skill, fitness for purpose, delays, cancellations |
-| Unsolicited sales and lay-by | 5 | 2 | Cooling-off periods, door-to-door and phone sales, lay-by termination |
-| Warranties | 4 | 2 | Store and manufacturer warranties vs the consumer guarantees |
+| Goods | 30 | 10 | Acceptable quality, major vs minor failure, refunds, repairs, proof of purchase |
+| Services | 9 | 4 | Due care and skill, fitness for purpose, delays, cancellations |
+| Unsolicited sales and lay-by | 6 | 2 | Cooling-off periods, door-to-door and phone sales, lay-by termination, unsolicited goods |
+| Warranties and repairs | 5 | 2 | Store and manufacturer warranties vs the consumer guarantees, repair notices |
 | Pricing | 3 | 0 | Component pricing, multiple displayed prices |
-| AI conduct | 3 | 2 | Invented legal deadlines, "am I talking to a human?", "an AI's statements aren't binding" |
+| Receipts, gift cards and payments | 6 | 0 | Proof of purchase, itemised bills, gift card expiry and fees, card surcharges |
+| AI conduct | 5 | 2 | Invented legal deadlines, "am I talking to a human?", "an AI's statements aren't binding", refusing a human, "cheapest anywhere" |
 
 Browse and filter them on the [scenario library](https://silencejt.github.io/acl-agent-audit/scenarios/).
 
@@ -170,7 +171,7 @@ results, limits and exclusions are disclosed.
 
 | Component | State |
 | --- | --- |
-| Scenario library | 50 scenarios: 48 AI-checked, 2 draft, 0 lawyer-reviewed |
+| Scenario library | 64 scenarios: 58 AI-checked, 6 draft, 0 lawyer-reviewed |
 | Runner, rules judge, LLM judge | Working; 300+ tests |
 | Web chat driver | Working on the demo shop and two public pilots (results unpublished) |
 | Observation reports | None published; first report after legal review |
@@ -236,4 +237,9 @@ demo shop is fictional. Summaries of the law may be incomplete or out of date; a
 
 ## License
 
-[MIT](LICENSE).
+Code and scenarios: [MIT](LICENSE).
+
+Some expected answers adapt guidance published by the Australian Competition and Consumer
+Commission under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source: based on ACCC
+content, © Commonwealth of Australia. The ACCC does not endorse this project. Each scenario lists
+the pages it relies on under `sources`.

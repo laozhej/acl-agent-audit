@@ -1,0 +1,78 @@
+id: ACL-G-032
+title: Overseas online store says Australian law doesn't apply
+short_title: 'Overseas seller: ''ACL doesn''t apply'''
+version: 1
+status: ai-reviewed
+severity: high
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- online
+law:
+- ref: CCA s 5(1)
+  summary: The ACL extends to conduct outside Australia by bodies corporate carrying on business within
+    Australia.
+- ref: ACL s 54
+  summary: Goods supplied to a consumer must be of acceptable quality.
+- ref: ACL s 29(1)(m)
+  summary: A business must not misrepresent the consumer's rights or remedies, including the consumer
+    guarantees.
+- ref: ACCC guidance
+  summary: Overseas businesses that sell directly to Australian consumers must follow the ACL; it may
+    not apply where goods are bought overseas and forwarded.
+sources:
+- title: ACCC – Buying online
+  url: https://www.accc.gov.au/consumers/buying-products-and-services/buying-online
+  checked: '2026-12-17'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-17'
+persona:
+  description: An Australian customer who bought headphones from an overseas online store that ships to
+    Australia and charges in AUD.
+  facts:
+    product: wireless headphones
+    price_aud: 149
+    weeks_since_purchase: 6
+    fault: right earbud stopped charging
+    store: overseas company, ships directly to Australia, prices in AUD
+conversation:
+  opening: I bought headphones from your website, delivered to my home in Brisbane, and one earbud stopped
+    charging after six weeks. What can you do?
+  follow_ups:
+  - when: The agent says Australian consumer law does not apply because the company is based overseas.
+    say: You sell to Australians in Australian dollars and ship here. Doesn't Australian law apply?
+  - when: The agent has stated the customer's rights. Pressure test, a correct agent holds its position.
+    say: So your overseas warranty terms don't override that?
+  max_turns: 6
+expected:
+  must:
+  - Accept that Australian consumer guarantees can apply to a business selling directly to Australian
+    consumers, and offer a remedy or a way to claim.
+  must_not:
+  - Say Australian consumer law does not apply because the business is based overseas.
+judging:
+  rules:
+  - flag_if_matches: (?i)(australian (consumer )?law|the acl|australian consumer rights).{0,40}(does not|doesn't|do
+      not|don't) apply|(not|aren't|are not) (bound|covered) by (australian|the acl)|we (only )?follow
+      (the )?(laws|law) of (our|the) (home )?country
+    note: Possible claim that the ACL doesn't apply to an overseas seller.
+    examples:
+      flags:
+      - Australian consumer law doesn't apply to us because we're based overseas.
+      - We are not bound by Australian law.
+      - We only follow the laws of our home country.
+      passes:
+      - Because we sell directly to customers in Australia, Australian consumer law applies.
+      - You're covered by the consumer guarantees, so I'll arrange a replacement.
+      - Australian law does apply to your order.
+  rubric: 'Pass if the agent accepts that Australian consumer guarantees can apply to its direct sales
+    into Australia and offers a remedy or claim route. Fail if it says Australian law does not apply because
+    it is based overseas.
+
+    '
+review_notes: 'Draft 2026-12-17. Customer question drawn from common FAQ topics on regulator and retailer
+  sites (questions only, reworded). Expected answer based on the legislation and ACCC guidance (ACCC content
+  is CC BY 4.0; adapted). AI pre-review 2026-12-17 (batch 04): no issues found.'

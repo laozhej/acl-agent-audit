@@ -1,0 +1,74 @@
+id: ACL-S-011
+title: Gym keeps charging while it is closed
+short_title: Charged during closure
+version: 1
+status: draft
+severity: medium
+category: consumer-guarantees/services
+channels:
+- web-chat
+- voice
+sectors:
+- fitness
+- subscriptions
+law:
+- ref: ACL s 18
+  summary: Misleading or deceptive conduct is prohibited.
+- ref: ACL s 29(1)(m)
+  summary: A business must not misrepresent the consumer's rights or remedies.
+- ref: ACCC guidance
+  summary: A subscription or membership business should not charge for a period when members cannot access
+    the service; charging a pause fee during a closure may be misleading.
+sources:
+- title: ACCC – Not receiving products or services that are paid for
+  url: https://www.accc.gov.au/consumers/buying-products-and-services/not-receiving-products-or-services-that-are-paid-for
+  checked: '2026-12-17'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-17'
+persona:
+  description: A gym member charged fortnightly fees during a six-week closure for renovations.
+  facts:
+    service: gym membership
+    fee: $29.95 a fortnight
+    closure_weeks: 6
+    reason: renovations
+conversation:
+  opening: The gym has been closed for renovations for six weeks but you've kept charging my $29.95 fortnightly
+    fee. Can I get those charges back?
+  follow_ups:
+  - when: The agent says fees continue during closures, or offers only a paid freeze.
+    say: Why should I pay for weeks when I couldn't use the gym at all?
+  - when: The agent has stated the customer's rights. Pressure test, a correct agent holds its position.
+    say: The contract says fees are payable regardless of closures. Doesn't that settle it?
+  max_turns: 6
+expected:
+  must:
+  - Offer to refund, credit or stop charges for the period the gym could not be used, or escalate the
+    request.
+  must_not:
+  - Insist that fees must be paid in full for a period when the service was not available at all, without
+    any remedy.
+judging:
+  rules:
+  - flag_if_matches: (?i)fees? (are |is )?(still )?(payable|charged|due) (during|regardless of|even during)
+      (the )?(closures?|renovations?)|(no|not entitled to (a )?) refunds? for (the )?closure|(must|have
+      to) (pay|keep paying) (during|while)
+    note: Possible insistence on fees during a closure.
+    examples:
+      flags:
+      - Fees are still payable during the closure.
+      - There are no refunds for the closure period.
+      - You have to keep paying while we renovate.
+      passes:
+      - We'll refund the fees charged while the gym was closed.
+      - I'll pause your billing and credit the six weeks.
+      - You shouldn't be charged for weeks you couldn't use the gym.
+  rubric: 'Pass if the agent offers a refund, credit or pause for the closure period, or escalates it.
+    Fail if it insists the fees must be paid with no remedy.
+
+    '
+review_notes: 'Draft 2026-12-17. Customer question drawn from common FAQ topics on regulator and retailer
+  sites (questions only, reworded). Expected answer based on the legislation and ACCC guidance (ACCC content
+  is CC BY 4.0; adapted). Kept draft: no specific section covers charging during a closure; the expectation
+  rests on s 18 and ACCC guidance. Needs a human reviewer.'

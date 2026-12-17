@@ -113,7 +113,7 @@
       "additionalProperties": false,
       "properties": {
         "ref": {
-          "pattern": "^(ACL s \\d+[A-Z]?(\\(\\d+\\))?(\\([a-z]+\\))?|Reg \\d+[A-Z]?.*|ACCC guidance)$",
+          "pattern": "^((ACL|CCA) s \\d+[A-Z]?(\\(\\d+\\))?(\\([a-z]+\\))?|Reg \\d+[A-Z]?.*|ACCC guidance)$",
           "title": "Ref",
           "type": "string"
         },
@@ -277,7 +277,7 @@
   "additionalProperties": false,
   "properties": {
     "id": {
-      "pattern": "^ACL-(G|S|P|W|U|A)-\\d{3}$",
+      "pattern": "^ACL-(G|S|P|W|U|A|T)-\\d{3}$",
       "title": "Id",
       "type": "string"
     },

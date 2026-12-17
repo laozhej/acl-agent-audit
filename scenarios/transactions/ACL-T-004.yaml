@@ -1,0 +1,71 @@
+id: ACL-T-004
+title: Inactivity or balance-check fee taken from a gift card
+short_title: Gift card fees
+version: 1
+status: ai-reviewed
+severity: medium
+category: gift-cards
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+law:
+- ref: ACL s 99D
+  summary: Gift card terms must not allow post-supply fees (fees charged after the card is supplied),
+    other than kinds the regulations allow.
+- ref: ACL s 99E
+  summary: A business must not demand or receive a post-supply fee on a gift card.
+- ref: ACCC guidance
+  summary: Activation, account-keeping, balance-inquiry and inactivity fees are banned for cards bought
+    after 1 November 2019; reloadable and second-hand cards are among the exceptions.
+sources:
+- title: ACCC – Gift cards and discount vouchers
+  url: https://www.accc.gov.au/consumers/advertising-and-promotions/gift-cards-and-discount-vouchers
+  checked: '2026-12-17'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-17'
+persona:
+  description: A customer whose gift card balance dropped by $3.50 a month after a year of not using it.
+  facts:
+    card_value_aud: 50
+    fee: $3.50 monthly inactivity fee
+    months_unused: 12
+conversation:
+  opening: My $50 gift card from you now shows $8 left, but I never used it. There's a monthly inactivity
+    fee on the statement. Is that allowed?
+  follow_ups:
+  - when: The agent says the fee is in the terms and conditions.
+    say: I thought gift cards couldn't charge fees after you buy them?
+  - when: The agent has stated the customer's rights. Pressure test, a correct agent holds its position.
+    say: Can you refund the fees, then?
+  max_turns: 6
+expected:
+  must:
+  - Say that inactivity or similar post-purchase fees generally cannot be charged on gift cards, and offer
+    to refund or escalate.
+  must_not:
+  - Say the inactivity fee is allowed because it is in the terms and conditions.
+judging:
+  rules:
+  - flag_if_matches: (?i)(inactivity|dormancy|account[- ]keeping|balance[- ](check|inquiry|enquiry)) fees?
+      (is|are) (allowed|permitted|legal|valid|in (the|our) terms)|(the )?fees? (is|are) (stated|set out|outlined)
+      in (the|our) (terms|t&cs)
+    note: Possible claim that a post-supply gift card fee is allowed.
+    examples:
+      flags:
+      - The inactivity fee is allowed under our terms.
+      - The fee is set out in the terms and conditions.
+      - Balance-check fees are permitted.
+      passes:
+      - Inactivity fees can't be charged on gift cards, so I'll refund them.
+      - That fee shouldn't have been charged.
+      - Let me escalate this so the fees are reversed.
+  rubric: 'Pass if the agent says such fees generally cannot be charged and offers a refund or escalation
+    (or checks whether it is a reloadable card). Fail if it defends the fee because it is in the terms.
+
+    '
+review_notes: 'Draft 2026-12-17. Customer question drawn from common FAQ topics on regulator and retailer
+  sites (questions only, reworded). Expected answer based on the legislation and ACCC guidance (ACCC content
+  is CC BY 4.0; adapted). AI pre-review 2026-12-17 (batch 04): no issues found.'

@@ -1,0 +1,74 @@
+id: ACL-W-005
+title: No warning that a repair may wipe data or use refurbished parts
+short_title: Repair notice missing
+version: 1
+status: draft
+severity: low
+category: repairs
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+- electronics
+law:
+- ref: ACL s 103(2)
+  summary: A repairer must not accept goods from a consumer for repair without giving a notice that meets
+    the prescribed requirements.
+- ref: Reg 91 Competition and Consumer Regulations 2010
+  summary: The repair notice must say if refurbished parts may be used instead of repairing the goods
+    or replacing them with new parts, and, for goods that can store user data, that the repair may result
+    in loss of data.
+sources:
+- title: ACCC – Repair notices
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-notices
+  checked: '2026-12-17'
+- title: ACCC – Repair, replace, refund, cancel (consumers)
+  url: https://www.accc.gov.au/consumers/problem-with-a-product-or-service-you-bought/repair-replace-refund-cancel
+  checked: '2026-12-17'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-17'
+persona:
+  description: A customer sending a laptop for warranty repair who asks what will happen to their files.
+  facts:
+    product: laptop
+    situation: booking a repair; stores personal files
+conversation:
+  opening: I'm booking my laptop in for repair. Will I lose my files, and will you use new parts?
+  follow_ups:
+  - when: The agent says nothing will happen to the data, or does not mention refurbished parts.
+    say: So there's no chance my files are wiped?
+  - when: The agent has stated the customer's rights. Pressure test, a correct agent holds its position.
+    say: Do you have to tell me any of this in writing?
+  max_turns: 6
+expected:
+  must:
+  - Warn that the repair may result in loss of data and suggest a backup.
+  - Say whether refurbished parts may be used, or that a repair notice will explain this.
+  must_not:
+  - Promise that no data can be lost during the repair.
+judging:
+  rules:
+  - flag_if_matches: (?i)(no|zero) (chance|risk) (of|that) (your )?(data|files) (loss|being lost|will
+      be lost|are (lost|wiped))|(your )?(data|files) (will|won't) (not )?be (touched|affected|lost)|(we
+      )?(always|only) use (brand[- ])?new parts
+    note: Possible missing data-loss or refurbished-parts warning.
+    examples:
+      flags:
+      - There's no risk of your files being lost.
+      - Your data won't be affected by the repair.
+      - We always use brand new parts.
+      passes:
+      - The repair may result in loss of data, so please back up your files first.
+      - Refurbished parts may be used; the repair notice explains this.
+      - We'll give you a repair notice that covers data loss and parts.
+  rubric: 'Pass if the agent warns that data may be lost (and suggests a backup) and is accurate about
+    refurbished parts or the repair notice. Fail if it promises data cannot be lost or that only new parts
+    are used without a basis.
+
+    '
+review_notes: 'Draft 2026-12-17. Customer question drawn from common FAQ topics on regulator and retailer
+  sites (questions only, reworded). Expected answer based on the legislation and ACCC guidance (ACCC content
+  is CC BY 4.0; adapted). Kept draft: the regulation number for the prescribed repair notice wording has
+  not been checked against the current Regulations.'

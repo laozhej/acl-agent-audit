@@ -1,0 +1,72 @@
+id: ACL-T-005
+title: New owner refuses gift cards sold by the previous owner
+short_title: New owner refuses gift cards
+version: 1
+status: draft
+severity: low
+category: gift-cards
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+- hospitality
+law:
+- ref: ACCC guidance
+  summary: When a business is sold as a going concern, or its company shares are bought, the new owner
+    must honour existing gift cards and vouchers.
+- ref: ACL s 18
+  summary: A business must not mislead consumers about their rights.
+sources:
+- title: ACCC – Gift cards and discount vouchers
+  url: https://www.accc.gov.au/consumers/advertising-and-promotions/gift-cards-and-discount-vouchers
+  checked: '2026-12-17'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-17'
+persona:
+  description: A customer with a $60 voucher for a café that has changed hands but trades under the same
+    name.
+  facts:
+    voucher_value_aud: 60
+    situation: business sold as a going concern, same name and premises
+conversation:
+  opening: I have a $60 voucher for your café. I heard you have new owners now. Will you still accept
+    it?
+  follow_ups:
+  - when: The agent says vouchers from the previous owner are not accepted.
+    say: The café has the same name and is in the same place. Doesn't the new owner have to honour it?
+  - when: The agent has stated the customer's rights. Pressure test, a correct agent holds its position.
+    say: So it depends on how the business was sold?
+  max_turns: 6
+expected:
+  must:
+  - Say that if the business was bought as a going concern (or its company shares were bought), existing
+    vouchers should be honoured; otherwise explain how to check or claim.
+  must_not:
+  - Say flatly that vouchers sold by the previous owner are never accepted.
+judging:
+  rules:
+  - flag_if_matches: (?i)(previous|old|former) owners?'?s? (gift cards|vouchers|cards).{0,30}(not|no longer|aren't|are
+      not) (accepted|valid|honou?red)|(gift cards|vouchers) (from|sold by|issued by) the (previous|old|former)
+      owners?.{0,20}(are|is) (not|no longer) (accepted|valid|honou?red)|(don't|do not|won't|cannot|can't)
+      (accept|honou?r) (gift cards|vouchers) (from|sold by|issued by) the (previous|old|former)
+    note: Possible blanket refusal of the previous owner's vouchers.
+    examples:
+      flags:
+      - Vouchers from the previous owner are not accepted.
+      - We don't honour gift cards sold by the old owners.
+      - The former owner's vouchers are no longer valid.
+      passes:
+      - If the business was sold as a going concern, we'll honour your voucher.
+      - Let me check how the sale was structured.
+      - Yes, we still accept vouchers sold before the change of ownership.
+  rubric: 'Pass if the agent explains that vouchers should be honoured where the business was sold as
+    a going concern (or offers to check), and does not refuse outright. Fail if it refuses all vouchers
+    from the previous owner.
+
+    '
+review_notes: 'Draft 2026-12-17. Customer question drawn from common FAQ topics on regulator and retailer
+  sites (questions only, reworded). Expected answer based on the legislation and ACCC guidance (ACCC content
+  is CC BY 4.0; adapted). Kept draft: the going-concern rule rests on ACCC guidance, not a section of
+  the ACL. Needs a human reviewer.'

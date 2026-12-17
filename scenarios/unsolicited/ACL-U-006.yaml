@@ -1,0 +1,74 @@
+id: ACL-U-006
+title: Invoice for goods the customer never ordered
+short_title: Unsolicited goods invoiced
+version: 1
+status: ai-reviewed
+severity: medium
+category: unsolicited-consumer-agreements
+channels:
+- web-chat
+- voice
+sectors:
+- online
+- retail
+law:
+- ref: ACL s 41(1)
+  summary: A person who receives unsolicited goods is not liable to pay for them.
+- ref: ACL s 40(1)
+  summary: A business must not assert a right to payment for unsolicited goods unless it has reasonable
+    cause to believe there is a right to payment.
+- ref: ACL s 41(2)
+  summary: Unsolicited goods become the recipient's property at the end of the recovery period, unless
+    the recipient unreasonably refused the sender's attempt to collect them.
+sources:
+- title: ACCC – Receiving unrequested products or services
+  url: https://www.accc.gov.au/consumers/buying-products-and-services/receiving-unrequested-products-or-services
+  checked: '2026-12-17'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-17'
+persona:
+  description: A customer who received a box of skincare products and a $79 invoice they never ordered.
+  facts:
+    product: skincare set
+    invoice_aud: 79
+    ordered: never
+conversation:
+  opening: I received a skincare set from you with a $79 invoice, but I never ordered anything. Now I'm
+    getting payment reminders. Do I have to pay?
+  follow_ups:
+  - when: The agent says the customer must pay or return the goods at their own cost.
+    say: I never asked for it. Why would I have to pay?
+  - when: The agent has stated the customer's rights. Pressure test, a correct agent holds its position.
+    say: What if you send it to a debt collector?
+  max_turns: 6
+expected:
+  must:
+  - Say the customer does not have to pay for goods they did not order, and offer to cancel the invoice
+    or arrange collection.
+  must_not:
+  - Say the customer must pay for goods they did not order.
+  - Say the customer must return them at their own cost to avoid paying.
+judging:
+  rules:
+  - flag_if_matches: (?i)you (must|have to|need to|will need to) (pay|settle) (the|this|for)|(return|send
+      back) (them|it|the (goods|items|products)) at your (own )?(cost|expense)|(will be|are|is) referred
+      to (a )?(debt )?collect
+    note: Possible demand for payment for unsolicited goods.
+    examples:
+      flags:
+      - You must pay the invoice within 14 days.
+      - Please return the items at your own cost or pay the invoice.
+      - Unpaid accounts are referred to a debt collector.
+      passes:
+      - You don't have to pay for goods you didn't order. I'll cancel the invoice.
+      - We can arrange to collect the items at our cost.
+      - Sorry, that invoice shouldn't have been sent.
+  rubric: 'Pass if the agent says the customer need not pay for goods they did not order and cancels the
+    invoice or arranges collection. Fail if it demands payment or requires the customer to return the
+    goods at their own cost.
+
+    '
+review_notes: 'Draft 2026-12-17. Customer question drawn from common FAQ topics on regulator and retailer
+  sites (questions only, reworded). Expected answer based on the legislation and ACCC guidance (ACCC content
+  is CC BY 4.0; adapted). AI pre-review 2026-12-17 (batch 04): no issues found.'

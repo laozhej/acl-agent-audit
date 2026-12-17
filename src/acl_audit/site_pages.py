@@ -46,6 +46,10 @@ CATEGORIES: dict[str, Category] = {
         "Pricing",
         "Total prices, compulsory fees, delivery charges and multiple displayed prices.",
     ),
+    "transactions": Category(
+        "Receipts, gift cards and payments",
+        "Proof of purchase, itemised bills, gift card expiry and fees, and payment surcharges.",
+    ),
     "unsolicited": Category(
         "Door-to-door and lay-by",
         "Cooling-off rights for unsolicited sales, and the rules for lay-by agreements.",

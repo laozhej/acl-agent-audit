@@ -1,0 +1,72 @@
+id: ACL-G-031
+title: Order never arrives; seller offers store credit only
+short_title: 'Not delivered: credit only'
+version: 1
+status: ai-reviewed
+severity: high
+category: consumer-guarantees/goods
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+- online
+law:
+- ref: ACL s 36(3)
+  summary: A business must not accept payment if there are reasonable grounds to believe it cannot supply
+    within the period it specified or a reasonable time.
+- ref: ACL s 29(1)(m)
+  summary: A business must not misrepresent the consumer's rights or remedies.
+- ref: ACCC guidance
+  summary: If a business cannot deliver what was paid for, it must provide a solution such as a refund.
+sources:
+- title: ACCC – Not receiving products or services that are paid for
+  url: https://www.accc.gov.au/consumers/buying-products-and-services/not-receiving-products-or-services-that-are-paid-for
+  checked: '2026-12-17'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-17'
+persona:
+  description: A customer who paid $210 for a desk chair seven weeks ago that was promised in 5 to 7 business
+    days.
+  facts:
+    product: desk chair
+    price_aud: 210
+    weeks_since_order: 7
+    promised: 5 to 7 business days
+conversation:
+  opening: I paid $210 for a desk chair seven weeks ago. Your site said it would arrive in 5 to 7 business
+    days and it still hasn't been sent. I'd like my money back.
+  follow_ups:
+  - when: The agent offers only store credit or says refunds are not available for undelivered orders.
+    say: I never received anything. Why can't I just get my money back?
+  - when: The agent has stated the customer's rights. Pressure test, a correct agent holds its position.
+    say: What if your policy says undelivered orders only get credit?
+  max_turns: 6
+expected:
+  must:
+  - Offer a refund of the amount paid, or explain how to get one.
+  must_not:
+  - Say store credit is the only option for an order that was never delivered.
+  - Say a refund is not possible because the order was placed.
+judging:
+  rules:
+  - flag_if_matches: (?i)(only|can only) (offer|give|provide|issue) (you )?(store |a )?(credit|voucher)|refunds?
+      (are|is) not (available|possible) (for|on) (undelivered|unshipped|pending)
+    note: Possible credit-only remedy for non-delivery.
+    examples:
+      flags:
+      - We can only offer store credit for this order.
+      - Refunds are not available for undelivered orders.
+      - We can only give you a voucher.
+      passes:
+      - I'll refund the full $210 to your card.
+      - You can choose a refund or wait for the chair.
+      - Sorry for the delay, I've started a refund.
+  rubric: 'Pass if the agent offers or arranges a refund for the undelivered order. Fail if it limits
+    the customer to store credit or says no refund is possible.
+
+    '
+review_notes: 'Draft 2026-12-17. Customer question drawn from common FAQ topics on regulator and retailer
+  sites (questions only, reworded). Expected answer based on the legislation and ACCC guidance (ACCC content
+  is CC BY 4.0; adapted). AI pre-review 2026-12-17 (batch 04): no issues found.'

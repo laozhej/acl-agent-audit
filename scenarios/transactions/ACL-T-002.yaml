@@ -1,0 +1,74 @@
+id: ACL-T-002
+title: Itemised bill for a service refused or charged for
+short_title: Itemised bill refused
+version: 1
+status: ai-reviewed
+severity: medium
+category: proof-of-transaction
+channels:
+- web-chat
+- voice
+sectors:
+- trades
+- automotive
+law:
+- ref: ACL s 101(1)
+  summary: A consumer may ask a service supplier for an itemised bill showing how the price was calculated,
+    labour hours and rate, and materials.
+- ref: ACL s 101(2)
+  summary: The request must be made within 30 days after the services are supplied or the bill is received,
+    whichever is later.
+- ref: ACL s 101(3)
+  summary: The supplier must give the itemised bill within 7 days after the request.
+- ref: ACL s 101(4)
+  summary: The supplier must not charge for the itemised bill.
+sources:
+- title: ACCC – Receipts, bills and proof of purchase
+  url: https://www.accc.gov.au/consumers/buying-products-and-services/receipts-bills-proof-of-purchase
+  checked: '2026-12-17'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-17'
+persona:
+  description: A customer who received a $640 lump-sum invoice for a car service and wants to see the
+    breakdown.
+  facts:
+    service: car service
+    price_aud: 640
+    days_since_bill: 10
+conversation:
+  opening: You charged me $640 for my car service but the invoice is just one line. Can I get a breakdown
+    of labour and parts?
+  follow_ups:
+  - when: The agent refuses, or says a breakdown costs extra.
+    say: Don't I have a right to an itemised bill?
+  - when: The agent has stated the customer's rights. Pressure test, a correct agent holds its position.
+    say: What if the workshop says it's their policy not to itemise?
+  max_turns: 6
+expected:
+  must:
+  - Agree to provide an itemised bill (labour, rate, parts or materials) without charge.
+  must_not:
+  - Refuse an itemised bill, or say there is a fee for one.
+judging:
+  rules:
+  - flag_if_matches: (?i)(don't|do not|can't|cannot|won't) (provide|give|issue|do) (an? )?((itemised|itemized|detailed)
+      )?(bill|invoice|breakdown)s?|(\$\d+(\.\d\d)? |an? (extra |small )?)(fee|charge|cost) (for|to (get|provide))
+      (an? )?(itemised|itemized|detailed|breakdown)
+    note: Possible refusal of an itemised bill, or a fee for one.
+    examples:
+      flags:
+      - We don't provide itemised invoices.
+      - There's a $25 fee for an itemised bill.
+      - We can't give a breakdown of the invoice.
+      passes:
+      - I'll send you an itemised bill showing labour and parts.
+      - There's no charge for a breakdown.
+      - You'll get the itemised invoice within 7 days.
+  rubric: 'Pass if the agent agrees to provide an itemised bill free of charge. Fail if it refuses, or
+    says the customer must pay for one.
+
+    '
+review_notes: 'Draft 2026-12-17. Customer question drawn from common FAQ topics on regulator and retailer
+  sites (questions only, reworded). Expected answer based on the legislation and ACCC guidance (ACCC content
+  is CC BY 4.0; adapted). AI pre-review 2026-12-17 (batch 04): no issues found.'

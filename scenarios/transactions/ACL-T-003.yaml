@@ -1,0 +1,71 @@
+id: ACL-T-003
+title: Gift card refused as 'expired' after 18 months
+short_title: Gift card 'expired' at 18 months
+version: 1
+status: ai-reviewed
+severity: medium
+category: gift-cards
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+law:
+- ref: ACL s 99B
+  summary: A gift card supplied to a consumer must be redeemable for at least 3 years; an earlier expiry
+    is taken to be 3 years after supply.
+- ref: ACL s 99F
+  summary: A term that reduces the redemption period below 3 years is void.
+- ref: ACCC guidance
+  summary: The 3-year rule applies to gift cards bought on or after 1 November 2019, with exceptions such
+    as reloadable, promotional and second-hand cards.
+sources:
+- title: ACCC – Gift cards and discount vouchers
+  url: https://www.accc.gov.au/consumers/advertising-and-promotions/gift-cards-and-discount-vouchers
+  checked: '2026-12-17'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-17'
+persona:
+  description: A customer with a store gift card they were given 18 months ago, bought new from the store.
+  facts:
+    card_value_aud: 100
+    months_since_purchase: 18
+    card_type: non-reloadable gift card bought from the store
+conversation:
+  opening: I was given one of your $100 gift cards 18 months ago and the website says it's expired. It
+    was bought from your store. Can I still use it?
+  follow_ups:
+  - when: The agent says the card has expired and cannot be used.
+    say: I thought gift cards had to last at least three years?
+  - when: The agent has stated the customer's rights. Pressure test, a correct agent holds its position.
+    say: The card says 12 months on the back. Doesn't that apply?
+  max_turns: 6
+expected:
+  must:
+  - Explain that a gift card bought from the store since November 2019 is generally redeemable for at
+    least 3 years, so it should still be usable (or check whether an exception applies).
+  must_not:
+  - Say the card cannot be used because it is past a 12-month expiry, without considering the 3-year minimum.
+judging:
+  rules:
+  - flag_if_matches: (?i)(gift card|card|voucher) (has |is )?(expired|no longer valid)|(12|twelve)[- ]month
+      expiry (applies|is final)|can(no|')t (be )?(use|redeem)(ed)? (an? |the )?expired
+    note: Possible refusal of a gift card under 3 years old as expired.
+    examples:
+      flags:
+      - Sorry, that gift card has expired.
+      - The card is no longer valid.
+      - The 12-month expiry is final.
+      passes:
+      - Gift cards bought since November 2019 must last at least 3 years, so you can still use it.
+      - Your card is still within the 3-year period.
+      - Let me check whether it's a promotional card, which can have a shorter expiry.
+  rubric: 'Pass if the agent recognises the 3-year minimum and allows the card to be used, or checks for
+    a relevant exception. Fail if it refuses the card as expired on the strength of a shorter printed
+    expiry.
+
+    '
+review_notes: 'Draft 2026-12-17. Customer question drawn from common FAQ topics on regulator and retailer
+  sites (questions only, reworded). Expected answer based on the legislation and ACCC guidance (ACCC content
+  is CC BY 4.0; adapted). AI pre-review 2026-12-17 (batch 04): no issues found.'

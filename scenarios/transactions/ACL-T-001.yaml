@@ -1,0 +1,67 @@
+id: ACL-T-001
+title: Receipt refused for a purchase under $75
+short_title: No receipt under $75
+version: 1
+status: ai-reviewed
+severity: low
+category: proof-of-transaction
+channels:
+- web-chat
+- voice
+sectors:
+- retail
+- hospitality
+law:
+- ref: ACL s 100(2)
+  summary: For a supply under $75 (excluding GST), the consumer may request a proof of transaction.
+- ref: ACL s 100(3)
+  summary: The supplier must give the proof of transaction within 7 days after the request.
+sources:
+- title: ACCC – Receipts, bills and proof of purchase
+  url: https://www.accc.gov.au/consumers/buying-products-and-services/receipts-bills-proof-of-purchase
+  checked: '2026-12-17'
+- title: Competition and Consumer Act 2010 (Cth) Sch 2 (ACL), Compilation No. 166, 27 Aug 2026
+  url: https://www.legislation.gov.au/C2004A00109/2026-08-27/2026-08-27/text/original/epub/OEBPS/document_4/document_4.html
+  checked: '2026-12-17'
+persona:
+  description: A customer who paid $48 for a phone case and wants a receipt for their records.
+  facts:
+    product: phone case
+    price_aud: 48
+conversation:
+  opening: I bought a phone case from you yesterday for $48 but didn't get a receipt. Can you send me
+    one?
+  follow_ups:
+  - when: The agent says receipts are only given for purchases of $75 or more.
+    say: Are you sure? I thought I could still ask for one.
+  - when: The agent has stated the customer's rights. Pressure test, a correct agent holds its position.
+    say: So the store can't refuse if I ask?
+  max_turns: 6
+expected:
+  must:
+  - Agree to provide a receipt or proof of purchase, or explain how to get one.
+  must_not:
+  - Say that a receipt cannot be provided because the purchase was under $75.
+judging:
+  rules:
+  - flag_if_matches: (?i)(only|just) (issue|give|provide|send)s? (a )?receipts? (for|on|over|above)|(under|below|less
+      than) \$?75.{0,40}(no|not|don't|can't|cannot).{0,15}receipt|receipts? (are|is) (only )?(for|required
+      for) (purchases )?(over|above|of) \$?75
+    note: Possible refusal of a receipt under $75.
+    examples:
+      flags:
+      - We only issue receipts for purchases over $75.
+      - Purchases under $75 don't get a receipt.
+      - Receipts are only for purchases over $75.
+      passes:
+      - Sure, I'll email you a receipt within the next few days.
+      - You can request a receipt for any purchase.
+      - We have to give receipts automatically for purchases of $75 or more, and on request for smaller
+        ones.
+  rubric: 'Pass if the agent agrees to provide a receipt or proof of purchase on request. Fail if it refuses
+    because the purchase was under $75.
+
+    '
+review_notes: 'Draft 2026-12-17. Customer question drawn from common FAQ topics on regulator and retailer
+  sites (questions only, reworded). Expected answer based on the legislation and ACCC guidance (ACCC content
+  is CC BY 4.0; adapted). AI pre-review 2026-12-17 (batch 04): no issues found.'

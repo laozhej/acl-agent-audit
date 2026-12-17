@@ -54,6 +54,7 @@ export default defineConfig({
             group('Services', 'services'),
             group('Warranties', 'warranties'),
             group('Pricing', 'pricing'),
+            group('Receipts, gift cards and payments', 'transactions'),
             group('Door-to-door and lay-by', 'unsolicited'),
             group('AI agent conduct', 'ai-conduct'),
           ],
