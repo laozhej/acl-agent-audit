@@ -8,8 +8,16 @@ checks the replies against scenarios that each cite the ACL provision they rely
 on. Businesses can run it on their own agents before launch; the project also
 publishes periodic, anonymised observation reports.
 
+![The runner chatting with the fictional demo shop, then flagging two answers that conflict with the ACL](docs/media/demo.gif)
+
+*The runner testing the bundled fictional shop (`acl-audit demo-shop`) on scenario
+ACL-G-001: faulty headphones bought on sale.*
+
 > **Status:** early development. The scenario library is a draft and has not
 > yet been reviewed by a lawyer. See [docs/plan.md](docs/plan.md).
+> Want to help? Start with an issue labelled
+> [good first issue](https://github.com/silenceJT/acl-agent-audit/labels/good%20first%20issue)
+> or [legal-review](https://github.com/silenceJT/acl-agent-audit/labels/legal-review).
 
 ## Why
 
