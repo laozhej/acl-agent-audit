@@ -1,0 +1,19 @@
+name: Bug in the runner or site
+description: Something in acl-audit or the website does not work.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Command or page, and output
+      render: shell
+  - type: input
+    id: env
+    attributes:
+      label: OS, Python and acl-audit version

@@ -1,0 +1,31 @@
+name: Legal correction
+description: A scenario states the law wrongly, cites the wrong section, or is out of date.
+title: "Legal: "
+labels: ["legal-review"]
+body:
+  - type: input
+    id: scenario
+    attributes:
+      label: Scenario id
+      placeholder: ACL-G-004
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong, and what it should say
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Legislation, case, or regulator guidance.
+    validations:
+      required: true
+  - type: checkboxes
+    id: role
+    attributes:
+      label: About you (optional)
+      options:
+        - label: I am a lawyer, law student or work in consumer advocacy

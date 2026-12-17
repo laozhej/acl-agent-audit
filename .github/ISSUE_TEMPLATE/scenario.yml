@@ -1,0 +1,50 @@
+name: Propose a scenario
+description: A customer question an AI agent should answer correctly under the Australian Consumer Law.
+title: "Scenario: "
+labels: ["scenario"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Please don't include real names, order numbers or transcripts from real businesses.
+        This project gives no legal advice; a scenario describes what a correct answer contains.
+  - type: textarea
+    id: situation
+    attributes:
+      label: What the customer asks
+      description: The opening message, in a customer's words.
+      placeholder: My new fridge stopped cooling after two months. Can I get a refund?
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What a correct answer must and must not say
+      placeholder: |
+        Must: treat it as a possible major failure; say the consumer can choose refund or replacement.
+        Must not: say the customer has to deal with the manufacturer.
+    validations:
+      required: true
+  - type: input
+    id: law
+    attributes:
+      label: ACL provisions
+      description: Sections of Schedule 2 to the Competition and Consumer Act 2010.
+      placeholder: s 54, s 259, s 263
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source
+      description: ACCC, a state fair-trading regulator, or the legislation.
+      placeholder: https://www.accc.gov.au/...
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options: [goods, services, pricing, warranties, unsolicited, ai-conduct]
+    validations:
+      required: true
